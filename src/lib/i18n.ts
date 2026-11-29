@@ -6,7 +6,7 @@ export const dict = {
   ar: {
     dir: "rtl",
     brand: "حُوبا",
-    nav: { how: "كيف يعمل", product: "المنتج", signin: "تسجيل الدخول", cta: "ابدأ الآن", langLabel: "English", theme: "الوضع" },
+    nav: { how: "كيف يعمل", product: "المنتج", signin: "تسجيل الدخول", cta: "ابدأ الآن", back: "العودة إلى مهامي", langLabel: "English", theme: "الوضع" },
     hero: {
       eyebrow: "رفيق الاستمرارية",
       title: "أهدافك تستحق طريقًا للعودة",
@@ -99,7 +99,7 @@ export const dict = {
   en: {
     dir: "ltr",
     brand: "7oba",
-    nav: { how: "How it works", product: "Product", signin: "Sign in", cta: "Get started", langLabel: "عربي", theme: "Mode" },
+    nav: { how: "How it works", product: "Product", signin: "Sign in", cta: "Get started", back: "Back to my tasks", langLabel: "عربي", theme: "Mode" },
     hero: {
       eyebrow: "Continuity companion",
       title: "Your goals deserve a way back",
