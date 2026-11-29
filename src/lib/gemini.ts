@@ -11,37 +11,46 @@ export async function callGemini(opts: {
 }): Promise<string> {
   const key = (process.env.GEMINI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
   if (!key) throw new Error("no_key");
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 30000);
-  try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: opts.system }] },
-        contents: opts.contents,
-        generationConfig: {
-          maxOutputTokens: opts.maxOutputTokens ?? 700,
-          temperature: 0.7,
-          ...(opts.schema ? { responseMimeType: "application/json", responseSchema: opts.schema } : {}),
-        },
-      }),
-      signal: ctrl.signal,
-    });
-    if (!res.ok) {
-      let detail = "";
-      try { detail = String((await res.json())?.error?.message ?? "").slice(0, 160); } catch {}
-      throw new Error(`gemini_${res.status} ${detail}`.trim());
+  // Model fallback chain: if a model is retired or unavailable (404), try the next one.
+  const models = [process.env.GEMINI_MODEL, "gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
+    .map((m) => (m || "").trim())
+    .filter((m, i, arr) => m && arr.indexOf(m) === i);
+  let lastErr = "gemini_unknown";
+  for (const model of models) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: opts.system }] },
+          contents: opts.contents,
+          generationConfig: {
+            maxOutputTokens: opts.maxOutputTokens ?? 700,
+            temperature: 0.7,
+            ...(opts.schema ? { responseMimeType: "application/json", responseSchema: opts.schema } : {}),
+          },
+        }),
+        signal: ctrl.signal,
+      });
+      if (!res.ok) {
+        let detail = "";
+        try { detail = String((await res.json())?.error?.message ?? "").slice(0, 160); } catch {}
+        lastErr = `gemini_${res.status} [${model}] ${detail}`.trim();
+        if (res.status === 404) continue;
+        throw new Error(lastErr);
+      }
+      const data = await res.json();
+      const parts: { text?: string }[] = data?.candidates?.[0]?.content?.parts ?? [];
+      const text = parts.map((p) => p.text ?? "").join("").trim();
+      if (!text) throw new Error("empty");
+      return text;
+    } finally {
+      clearTimeout(timer);
     }
-    const data = await res.json();
-    const parts: { text?: string }[] = data?.candidates?.[0]?.content?.parts ?? [];
-    const text = parts.map((p) => p.text ?? "").join("").trim();
-    if (!text) throw new Error("empty");
-    return text;
-  } finally {
-    clearTimeout(timer);
   }
+  throw new Error(lastErr);
 }
 
 export function personaPrompt(lang: "ar" | "en", goalsContext: string) {
