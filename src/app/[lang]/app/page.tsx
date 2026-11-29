@@ -11,6 +11,9 @@ import AppNav from "@/components/AppNav";
 import GoalCard, { type Goal } from "@/components/GoalCard";
 import ReminderWatcher, { type DueStep } from "@/components/ReminderWatcher";
 import { addGoal } from "./actions";
+import UsernameForm from "@/components/UsernameForm";
+import SummaryCards, { type Summary } from "@/components/SummaryCards";
+import TimezoneSync from "@/components/TimezoneSync";
 
 export default async function AppHome({ params }: { params: { lang: string } }) {
   cookies(); // opt into dynamic rendering: this page depends on the session
@@ -21,17 +24,24 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
   let name: string | null = null;
   let goals: Goal[] = [];
   let loadError = false;
+  let summary: Summary | null = null;
+  let savedTz: string | null = null;
   if (supabaseConfigured) {
     const supabase = createClient();
     const { data } = await supabase.auth.getUser();
     if (!data.user) redirect(`/${lang}/login`);
-    name = (data.user.user_metadata?.full_name as string) || data.user.email || null;
+    name = ((data.user.user_metadata?.full_name as string) || "").trim() || null;
     const res = await supabase
       .from("goals")
       .select("id,title,note,status,steps(id,title,done,position,due_at,remind_before_min)")
       .order("created_at", { ascending: false });
     if (res.error) loadError = true;
     else goals = (res.data ?? []) as unknown as Goal[];
+    // Summary: computed in the database from the user's real steps, in the user's own time zone
+    const prof = await supabase.from("profiles").select("timezone").eq("id", data.user.id).maybeSingle();
+    savedTz = (prof.data?.timezone as string | null) ?? null;
+    const sum = await supabase.rpc("home_summary", { p_tz: savedTz ?? "Asia/Riyadh" });
+    if (!sum.error && sum.data) summary = sum.data as Summary;
   }
 
   const due: DueStep[] = goals.flatMap((g) =>
@@ -46,10 +56,16 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
       <main className="mx-auto max-w-[1200px] px-6 py-14">
         <AppNav lang={lang} active="goals" />
         <h1 className="mb-2 text-4xl font-extrabold">{d.app.title}</h1>
-        {name && <p className="mb-4 text-lg text-muted">{d.app.welcome}{lang === "ar" ? "،" : ","} {name}</p>}
+        {name ? (
+          <p className="mb-4 text-lg text-muted">{d.app.welcome}{lang === "ar" ? "،" : ","} {name}</p>
+        ) : (
+          supabaseConfigured && <UsernameForm lang={lang} />
+        )}
         {supabaseConfigured && (
           <p role="status" className="mb-8 rounded-2xl bg-peach p-5 text-lg font-bold" style={{ color: "var(--onpeach)" }}>{welcome}</p>
         )}
+        {supabaseConfigured && <TimezoneSync current={savedTz} />}
+        {summary && <SummaryCards summary={summary} lang={lang} />}
         {supabaseConfigured && <ReminderWatcher steps={due} lang={lang} />}
         {!supabaseConfigured && (
           <p role="note" className="mb-8 rounded-2xl bg-peach p-4 text-[15px]" style={{ color: "var(--onpeach)" }}>{d.app.setup}</p>
