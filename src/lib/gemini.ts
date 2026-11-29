@@ -11,8 +11,8 @@ export async function callGemini(opts: {
 }): Promise<string> {
   const key = (process.env.GEMINI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
   if (!key) throw new Error("no_key");
-  // Model fallback chain: if a model is retired or unavailable (404), try the next one.
-  const models = [process.env.GEMINI_MODEL, "gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
+  // Model fallback chain: if a model is retired, overloaded or rate-limited, try the next one.
+  const models = [process.env.GEMINI_MODEL, "gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
     .map((m) => (m || "").trim())
     .filter((m, i, arr) => m && arr.indexOf(m) === i);
   let lastErr = "gemini_unknown";
@@ -40,7 +40,7 @@ export async function callGemini(opts: {
         let detail = "";
         try { detail = String((await res.json())?.error?.message ?? "").slice(0, 160); } catch {}
         lastErr = `gemini_${res.status} [${model}] ${detail}`.trim();
-        if (res.status === 404) continue;
+        if ([404, 429, 500, 503].includes(res.status)) continue;
         throw new Error(lastErr);
       }
       const data = await res.json();
