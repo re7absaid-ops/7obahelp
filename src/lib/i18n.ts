@@ -26,7 +26,7 @@ export const dict = {
     final: "ابدأ بخطوة صغيرة اليوم",
     login: { title: "أهلًا بعودتك", sub: "أكمل من حيث توقفت", submit: "تسجيل الدخول", swapQ: "ليس لديك حساب؟", swapA: "أنشئ حسابًا" },
     signup: { title: "ابدأ رحلتك مع حُوبا", sub: "حساب واحد، وخطوات صغيرة تناسب حياتك", submit: "إنشاء حساب", swapQ: "لديك حساب؟", swapA: "سجّل الدخول" },
-    form: { show: "إظهار كلمة المرور", hide: "إخفاء كلمة المرور", name: "الاسم", namePh: "اسمك", email: "البريد الإلكتروني", pass: "كلمة المرور", passHint: "٨ أحرف على الأقل", wait: "لحظة", notConfigured: "لم يتم ربط Supabase بعد، أضف المفاتيح في ملف البيئة", checkEmail: "تحقق من بريدك لتأكيد الحساب", error: "تعذّر إكمال الطلب، تحقق من البيانات وحاول مجددًا" },
+    form: { show: "إظهار كلمة المرور", hide: "إخفاء كلمة المرور", name: "اسم المستخدم", namePh: "الاسم الذي نناديك به", email: "البريد الإلكتروني", pass: "كلمة المرور", passHint: "٨ أحرف على الأقل", wait: "لحظة", notConfigured: "لم يتم ربط Supabase بعد، أضف المفاتيح في ملف البيئة", checkEmail: "تحقق من بريدك لتأكيد الحساب", error: "تعذّر إكمال الطلب، تحقق من البيانات وحاول مجددًا" },
     goals: {
       title: "أهدافي", add: "أضف هدفًا", titlePh: "ما الذي تريد الوصول إليه؟", notePh: "ملاحظة اختيارية", save: "حفظ", cancel: "إلغاء", edit: "تعديل", del: "حذف",
       confirmDel: "تأكيد الحذف", stepPh: "أضف خطوة صغيرة", addStep: "إضافة", steps: "الخطوات", noSteps: "لا توجد خطوات بعد، أضف أولها",
@@ -78,8 +78,16 @@ export const dict = {
     },
     quote: "أهدافك تستحق طريقًا للعودة",
     quoteSub: "حُوبا يرافقك بهدوء، ويعيدك للمسار حين تتغير الحياة",
-    app: { title: "لوحتك", welcome: "أهلًا", empty: "لا توجد أهداف بعد", emptySub: "ستظهر أهدافك وخطواتك هنا بعد بناء وحدة الأهداف", signout: "تسجيل الخروج", setup: "لم يتم ربط Supabase بعد، لذلك لا يمكن حماية هذه الصفحة" },
+    app: { setName: "ما الاسم الذي تحب أن نناديك به؟", setNameSave: "حفظ الاسم", title: "لوحتك", welcome: "أهلًا", empty: "لا توجد أهداف بعد", emptySub: "ستظهر أهدافك وخطواتك هنا بعد بناء وحدة الأهداف", signout: "تسجيل الخروج", setup: "لم يتم ربط Supabase بعد، لذلك لا يمكن حماية هذه الصفحة" },
     footer: "© 7oba",
+    story: {
+      eyebrow: "قصة الاسم", title: "لماذا حُوبا؟", word: "حُوبا", link: "قصة الاسم",
+      lead: "في اللهجة السودانية، الحُوبة هي الحاجة، والشيء الذي يحتاجه الناس وقت الحاجة",
+      ex1: "«حوبتك جات»", ex1d: "أي جاء وقت الحاجة إليك",
+      ex2: "«فارس الحوبة»", ex2d: "هو من يحتاجه الناس وقت الشدة",
+      eq: "حُوبة = الحل الذي تحتاجه وقت الحاجة",
+      close: "وهكذا نريد أن يكون حُوبا: رفيقًا حاضرًا حين تتعثر، يعيدك للمسار بخطوة صغيرة",
+    },
   },
   en: {
     dir: "ltr",
@@ -104,7 +112,7 @@ export const dict = {
     final: "Start with one small step today",
     login: { title: "Welcome back", sub: "Pick up where you left off", submit: "Sign in", swapQ: "No account yet?", swapA: "Create one" },
     signup: { title: "Start your journey with 7oba", sub: "One account, small steps that fit your life", submit: "Create account", swapQ: "Already have an account?", swapA: "Sign in" },
-    form: { show: "Show password", hide: "Hide password", name: "Name", namePh: "Your name", email: "Email", pass: "Password", passHint: "At least 8 characters", wait: "One moment", notConfigured: "Supabase is not connected yet, add the keys to the environment file", checkEmail: "Check your email to confirm your account", error: "Couldn't complete the request, check your details and try again" },
+    form: { show: "Show password", hide: "Hide password", name: "Username", namePh: "The name we should call you", email: "Email", pass: "Password", passHint: "At least 8 characters", wait: "One moment", notConfigured: "Supabase is not connected yet, add the keys to the environment file", checkEmail: "Check your email to confirm your account", error: "Couldn't complete the request, check your details and try again" },
     goals: {
       title: "My goals", add: "Add goal", titlePh: "What do you want to reach?", notePh: "Optional note", save: "Save", cancel: "Cancel", edit: "Edit", del: "Delete",
       confirmDel: "Confirm delete", stepPh: "Add a small step", addStep: "Add", steps: "Steps", noSteps: "No steps yet, add the first one",
@@ -156,7 +164,15 @@ export const dict = {
     },
     quote: "Your goals deserve a way back",
     quoteSub: "7oba stays beside you and brings you back on track when life shifts",
-    app: { title: "Your dashboard", welcome: "Welcome", empty: "No goals yet", emptySub: "Your goals and steps will appear here once the goals module is built", signout: "Sign out", setup: "Supabase is not connected yet, so this page can't be protected" },
+    app: { setName: "What should we call you?", setNameSave: "Save name", title: "Your dashboard", welcome: "Welcome", empty: "No goals yet", emptySub: "Your goals and steps will appear here once the goals module is built", signout: "Sign out", setup: "Supabase is not connected yet, so this page can't be protected" },
     footer: "© 7oba",
+    story: {
+      eyebrow: "The name", title: "Why 7oba?", word: "حُوبا", link: "The name",
+      lead: "In Sudanese Arabic, hooba means a need, and the thing people turn to in their moment of need",
+      ex1: "“Hobtak jaat”", ex1d: "meaning your moment of need has come, and they need you",
+      ex2: "“Faris al-hooba”", ex2d: "the person people count on in hard times",
+      eq: "Hooba = the solution you need, when you need it",
+      close: "That is what we want 7oba to be: a companion who is there when you stumble, bringing you back with one small step",
+    },
   },
 } as const;
