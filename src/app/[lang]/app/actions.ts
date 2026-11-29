@@ -114,3 +114,25 @@ export async function setStepDue(fd: FormData) {
   if (error) throw error;
   done();
 }
+
+export async function setUsername(fd: FormData) {
+  const { supabase, done } = await ctx(fd);
+  const name = clean(fd.get("name"), 40);
+  if (!name) return;
+  const { error } = await supabase.auth.updateUser({ data: { full_name: name } });
+  if (error) throw error;
+  await supabase.from("profiles").update({ full_name: name }).eq("id", (await supabase.auth.getUser()).data.user!.id);
+  done();
+}
+
+// Saves the browser's IANA time zone so the home summary uses the user's local day and week
+export async function setTimezone(tz: string) {
+  if (!supabaseConfigured) return;
+  const zone = String(tz ?? "").trim();
+  if (!zone || zone.length > 64 || !/^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+){0,2}$/.test(zone)) return;
+  try { new Intl.DateTimeFormat("en", { timeZone: zone }); } catch { return; }
+  const supabase = createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return;
+  await supabase.from("profiles").update({ timezone: zone }).eq("id", data.user.id);
+}
