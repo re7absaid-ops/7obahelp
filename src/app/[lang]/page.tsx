@@ -48,6 +48,27 @@ export default function Landing({ params }: { params: { lang: string } }) {
         </ol>
       </section>
 
+      <section id="name" className="bg-tint py-20">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-6 md:grid-cols-[1fr_1.3fr]">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1.5 text-sm font-bold text-primary">
+              <span className="h-2 w-2 rounded-full bg-acc" />{d.story.eyebrow}
+            </span>
+            <h2 className="my-4 text-3xl font-extrabold leading-snug md:text-[40px]">{d.story.title}</h2>
+            <p className="m-0 text-6xl font-extrabold leading-tight text-primary md:text-[88px]">{d.story.word}</p>
+          </div>
+          <div>
+            <p className="mb-6 text-xl font-bold leading-relaxed md:text-2xl">{d.story.lead}</p>
+            <ul className="m-0 mb-6 grid list-none gap-3 p-0 sm:grid-cols-2">
+              <li className="rounded-xl2 border border-border bg-card p-5"><b className="block text-lg">{d.story.ex1}</b><span className="text-muted">{d.story.ex1d}</span></li>
+              <li className="rounded-xl2 border border-border bg-card p-5"><b className="block text-lg">{d.story.ex2}</b><span className="text-muted">{d.story.ex2d}</span></li>
+            </ul>
+            <p className="mb-4 rounded-xl2 bg-acc px-5 py-4 text-xl font-extrabold text-[#26332F]">{d.story.eq}</p>
+            <p className="m-0 text-lg text-muted">{d.story.close}</p>
+          </div>
+        </div>
+      </section>
+
       <section className="bg-primary py-20 text-center text-onp">
         <h2 className="mx-auto mb-5 max-w-[16em] px-6 text-3xl font-extrabold md:text-[40px]">{d.final}</h2>
         <Link className="btn bg-card text-text" href={`/${lang}/signup`}>{d.nav.cta}</Link>
