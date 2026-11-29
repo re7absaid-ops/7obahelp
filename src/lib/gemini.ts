@@ -18,22 +18,24 @@ export async function callGemini(opts: {
   let lastErr = "gemini_unknown";
   for (const model of models) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 30000);
+    const timer = setTimeout(() => ctrl.abort(), 50000);
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: opts.system }] },
-          contents: opts.contents,
-          generationConfig: {
-            maxOutputTokens: opts.maxOutputTokens ?? 700,
-            temperature: 0.7,
-            ...(opts.schema ? { responseMimeType: "application/json", responseSchema: opts.schema } : {}),
-          },
-        }),
-        signal: ctrl.signal,
+      const body = (thinking: boolean) => JSON.stringify({
+        systemInstruction: { parts: [{ text: opts.system }] },
+        contents: opts.contents,
+        generationConfig: {
+          // thinking tokens count against the budget, so keep a generous ceiling
+          maxOutputTokens: Math.max(opts.maxOutputTokens ?? 700, 2048),
+          temperature: 0.7,
+          ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
+          ...(opts.schema ? { responseMimeType: "application/json", responseSchema: opts.schema } : {}),
+        },
       });
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      const headers = { "content-type": "application/json", "x-goog-api-key": key };
+      let res = await fetch(url, { method: "POST", headers, body: body(true), signal: ctrl.signal });
+      // If the model rejects the thinking setting, retry once without it
+      if (res.status === 400) res = await fetch(url, { method: "POST", headers, body: body(false), signal: ctrl.signal });
       if (!res.ok) {
         let detail = "";
         try { detail = String((await res.json())?.error?.message ?? "").slice(0, 160); } catch {}
