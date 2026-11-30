@@ -23,8 +23,8 @@ export default function GreetingHero({ name, lang, ring, ringIsDay, welcome }: {
   return (
     <header className="rise mb-8 flex flex-wrap items-center justify-between gap-6">
       <div className="min-w-0 flex-1">
-        <h1 className="m-0 break-words text-4xl font-extrabold leading-tight md:text-5xl">
-          {greet}{name ? `${lang === "ar" ? "،" : ","} ` : ""}{name && <span className="text-primary">{name}</span>}
+        <h1 className="m-0 break-words text-4xl font-light leading-tight md:text-6xl">
+          {greet}{name ? `${lang === "ar" ? "،" : ","} ` : ""}{name && <span className="font-medium text-primary">{name}</span>}
         </h1>
         <p className="mb-0 mt-2 text-lg text-muted">{F.heroSub}</p>
         {welcome && (
@@ -40,7 +40,7 @@ export default function GreetingHero({ name, lang, ring, ringIsDay, welcome }: {
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-2xl font-extrabold leading-none">{nf.format(val)}%</span>
-            <span className="mt-1 text-[11px] font-bold text-muted">{ringIsDay ? F.ringDay : F.ringWeek}</span>
+            <span className="mt-1 max-w-[74px] text-center text-[10px] font-bold leading-tight text-muted">{ringIsDay ? F.ringDay : F.ringWeek}</span>
           </div>
         </div>
       )}

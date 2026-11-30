@@ -10,7 +10,7 @@ export type Summary = {
 function Stat({ value, label, tone }: { value: string; label: string; tone?: "alert" }) {
   const alert = tone === "alert";
   return (
-    <div className={`min-w-0 rounded-2xl p-4 ${alert ? "bg-peach" : "bg-tint"}`} style={alert ? { color: "var(--onpeach)" } : undefined}>
+    <div className={`min-w-0 rounded-3xl p-4 ${alert ? "bg-peach" : "bg-tint"}`} style={alert ? { color: "var(--onpeach)" } : undefined}>
       <div className="text-3xl font-extrabold leading-tight">{value}</div>
       <div className={`mt-1 text-sm font-bold ${alert ? "" : "text-muted"}`}>{label}</div>
     </div>
@@ -28,7 +28,7 @@ export default function SummaryCards({ summary, lang }: { summary: Summary; lang
   return (
     <section aria-label={S.aria} className="mb-8">
       <div className="grid gap-5 md:grid-cols-2">
-        <div className="min-w-0 rounded-xl3 border border-border bg-card p-6">
+        <div className="soft-card min-w-0 p-6">
           <h2 className="mb-4 mt-0 text-xl font-bold">{S.todayTitle}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Stat value={n(summary.day.due)} label={S.due} />
@@ -38,7 +38,7 @@ export default function SummaryCards({ summary, lang }: { summary: Summary; lang
           </div>
         </div>
 
-        <div className="min-w-0 rounded-xl3 border border-border bg-card p-6">
+        <div className="soft-card min-w-0 p-6">
           <h2 className="mb-4 mt-0 text-xl font-bold">{S.weekTitle}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Stat value={n(summary.week.total)} label={S.wTotal} />

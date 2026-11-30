@@ -80,7 +80,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
         )}
         {supabaseConfigured && (
           <>
-            <details className="rise group mb-8 rounded-xl3 border border-border bg-card" style={{ ["--i" as string]: 3 }} open={goals.length === 0}>
+            <details className="soft-card rise group mb-8" style={{ ["--i" as string]: 3 }} open={goals.length === 0}>
               <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-6 text-lg font-extrabold text-primary">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-tint text-xl transition-transform duration-300 group-open:rotate-45" aria-hidden="true">+</span>
                 {d.flow.newGoal}
@@ -94,7 +94,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
             </details>
             {loadError && <p role="alert" className="mb-6 text-[15px]" style={{ color: "#B3402A" }}>{d.goals.error}</p>}
             {goals.length === 0 && !loadError ? (
-              <section className="rounded-xl3 border border-border bg-card p-8">
+              <section className="soft-card p-8">
                 <h2 className="mb-2 text-2xl font-bold">{d.goals.empty}</h2>
                 <p className="m-0 text-muted">{d.goals.emptySub}</p>
               </section>

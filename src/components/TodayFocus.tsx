@@ -64,7 +64,13 @@ export default function TodayFocus({ items, hasGoals, lang }: { items: FocusItem
   return (
     <section className="mesh rise mb-8 p-7 md:p-10" style={{ ["--i" as string]: 2 }} aria-label={F.kicker}>
       <div className="blob floaty" style={{ width: 160, height: 160, top: -50, insetInlineEnd: -40, background: "color-mix(in srgb, var(--acc) 40%, transparent)" }} aria-hidden="true" />
-      <div className="relative z-10">{body}</div>
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-8">
+        <div className="min-w-0 flex-1 basis-[280px]">{body}</div>
+        <div className="mx-auto text-center" aria-hidden="true">
+          <div className="orb"><span className="orb-ring"><span className="orb-dot" /></span><span className="orb-core" /></div>
+          <p className="mb-0 mt-2 text-sm text-muted">{F.breathe}</p>
+        </div>
+      </div>
       {burst > 0 && (
         <div key={burst} className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
           <span className="absolute h-24 w-24 rounded-full border-2 border-acc" style={{ animation: "ripple 1.1s ease-out forwards" }} />

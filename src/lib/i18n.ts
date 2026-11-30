@@ -92,7 +92,7 @@ export const dict = {
       kicker: "خطوتك الآن", fromGoal: "من هدف", doneBtn: "أنجزتها", another: "خطوة أخرى",
       noGoals: "أضف هدفك الأول وسنرسم لك المسار", noSteps: "أضف خطوة صغيرة لأحد أهدافك لتبدأ الرحلة", allDone: "أنجزت كل خطواتك، خذ نفسًا وافتخر بنفسك",
       cheers: ["أحسنت، خطوة جميلة", "هكذا يُبنى الطريق", "تقدّمت أكثر مما تظن", "استمر، أنت في مسارك", "إنجاز يستحق الابتسامة"],
-      newGoal: "هدف جديد", pathAria: "مسار الهدف", bloom: "اكتمل المسار",
+      breathe: "تنفّس، ثم ابدأ", newGoal: "هدف جديد", pathAria: "مسار الهدف", bloom: "اكتمل المسار",
     },
     summary: {
       aria: "ملخص إنجازك", todayTitle: "اليوم", weekTitle: "هذا الأسبوع",
@@ -200,7 +200,7 @@ export const dict = {
       kicker: "Your step now", fromGoal: "From goal", doneBtn: "I did it", another: "Another step",
       noGoals: "Add your first goal and we'll draw your path", noSteps: "Add a small step to one of your goals to begin the journey", allDone: "You finished all your steps, take a breath and be proud",
       cheers: ["Well done, a lovely step", "This is how a road is built", "You've come further than you think", "Keep going, you're on your path", "An achievement worth a smile"],
-      newGoal: "New goal", pathAria: "Goal path", bloom: "Path complete",
+      breathe: "Breathe, then begin", newGoal: "New goal", pathAria: "Goal path", bloom: "Path complete",
     },
     summary: {
       aria: "Your progress summary", todayTitle: "Today", weekTitle: "This week",
