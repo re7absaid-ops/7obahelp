@@ -14,7 +14,7 @@ export default function StepRow({ step, lang, L }: { step: Step; lang: Lang; L: 
   const [dueLabel, setDueLabel] = useState("");
 
   useEffect(() => {
-    setDueLabel(step.due_at ? new Date(step.due_at).toLocaleString(lang === "ar" ? "ar-SA" : "en", { dateStyle: "medium", timeStyle: "short" }) : "");
+    setDueLabel(step.due_at ? new Date(step.due_at).toLocaleString(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en", { dateStyle: "medium", timeStyle: "short" }) : "");
   }, [step.due_at, lang]);
 
   if (editing) {

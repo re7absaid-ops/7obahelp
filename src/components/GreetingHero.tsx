@@ -18,7 +18,7 @@ export default function GreetingHero({ name, lang, ring, ringIsDay, welcome }: {
 
   const R = 44, C = 2 * Math.PI * R;
   const val = ring ?? 0;
-  const nf = new Intl.NumberFormat(lang === "ar" ? "ar-SA" : "en-US");
+  const nf = new Intl.NumberFormat("en-US");
 
   return (
     <header className="rise mb-8 flex flex-wrap items-center justify-between gap-6">

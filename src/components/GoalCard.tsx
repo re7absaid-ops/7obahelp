@@ -16,7 +16,7 @@ export default function GoalCard({ goal, lang, index = 0 }: { goal: Goal; lang: 
   const doneCount = steps.filter((s) => s.done).length;
   const pct = steps.length ? Math.round((doneCount / steps.length) * 100) : 0;
   const nextPos = steps.reduce((m, s) => Math.max(m, s.position), -1) + 1;
-  const nf = new Intl.NumberFormat(lang === "ar" ? "ar-SA" : "en");
+  const nf = new Intl.NumberFormat("en-US");
 
   return (
     <article className="goal-card rise rounded-xl3 border border-border p-6" style={{ ["--i" as string]: index + 3 }}>

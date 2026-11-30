@@ -19,10 +19,10 @@ function Stat({ value, label, tone }: { value: string; label: string; tone?: "al
 
 export default function SummaryCards({ summary, lang }: { summary: Summary; lang: Lang }) {
   const S = dict[lang].summary;
-  const nf = new Intl.NumberFormat(lang === "ar" ? "ar-SA" : "en-US");
+  const nf = new Intl.NumberFormat("en-US");
   const n = (v: number) => nf.format(v);
   const pct = summary.week.percent;
-  const pf = new Intl.NumberFormat(lang === "ar" ? "ar-SA" : "en-US", { style: "percent" });
+  const pf = new Intl.NumberFormat("en-US", { style: "percent" });
   const nothing = summary.day.due === 0 && summary.week.total === 0;
 
   return (
