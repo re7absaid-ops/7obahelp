@@ -3,6 +3,7 @@ import Image from "next/image";
 import { dict, type Lang } from "@/lib/i18n";
 import ThemeToggle from "./ThemeToggle";
 import HeaderAuth from "./HeaderAuth";
+import InstallButton from "./InstallButton";
 
 export default function Header({ lang }: { lang: Lang }) {
   const d = dict[lang];
@@ -17,6 +18,7 @@ export default function Header({ lang }: { lang: Lang }) {
       </nav>
       <div className="flex flex-wrap items-center gap-3">
         <Link className="pill" href={`/${other}`} hrefLang={other}>{d.nav.langLabel}</Link>
+        <InstallButton lang={lang} />
         <ThemeToggle label={d.nav.theme} />
         <HeaderAuth lang={lang} signin={d.nav.signin} cta={d.nav.cta} back={d.nav.back} />
       </div>

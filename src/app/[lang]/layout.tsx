@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { dict, isLang, LANGS } from "@/lib/i18n";
 import "@fontsource-variable/readex-pro";
@@ -7,7 +7,12 @@ import "../globals.css";
 export const metadata: Metadata = {
   title: "7oba | حُوبا",
   description: "Continuity companion",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "7oba", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#315B4B" };
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));

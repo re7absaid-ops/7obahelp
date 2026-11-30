@@ -85,6 +85,7 @@ export const dict = {
     quote: "أهدافك تستحق طريقًا للعودة",
     quoteSub: "حُوبا يرافقك بهدوء، ويعيدك للمسار حين تتغير الحياة",
     app: { setName: "ما الاسم الذي تحب أن نناديك به؟", setNameSave: "حفظ الاسم", title: "لوحتك", welcome: "أهلًا", empty: "لا توجد أهداف بعد", emptySub: "ستظهر أهدافك وخطواتك هنا بعد بناء وحدة الأهداف", signout: "تسجيل الخروج", setup: "لم يتم ربط Supabase بعد، لذلك لا يمكن حماية هذه الصفحة" },
+    install: { btn: "تثبيت التطبيق", ios: "اضغط زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية»" },
     flow: {
       greet: { morning: "صباح الخير", noon: "طاب يومك", evening: "مساء الخير", night: "ليلة هادئة" },
       heroSub: "هذه رحلتك اليوم، خطوة واحدة في كل مرة",
@@ -193,6 +194,7 @@ export const dict = {
     quote: "Your goals deserve a way back",
     quoteSub: "7oba stays beside you and brings you back on track when life shifts",
     app: { setName: "What should we call you?", setNameSave: "Save name", title: "Your dashboard", welcome: "Welcome", empty: "No goals yet", emptySub: "Your goals and steps will appear here once the goals module is built", signout: "Sign out", setup: "Supabase is not connected yet, so this page can't be protected" },
+    install: { btn: "Install the app", ios: "Tap the Share button in Safari, then choose “Add to Home Screen”" },
     flow: {
       greet: { morning: "Good morning", noon: "Have a great day", evening: "Good evening", night: "A calm night" },
       heroSub: "This is your journey today, one step at a time",
