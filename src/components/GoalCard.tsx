@@ -3,7 +3,7 @@ import { useState } from "react";
 import { addStep, deleteGoal, setGoalStatus, updateGoal } from "@/app/[lang]/app/actions";
 import { dict, type Lang } from "@/lib/i18n";
 import StepRow, { type Step } from "./StepRow";
-import RecoverPanel from "./RecoverPanel";
+import HobatiPanel from "./HobatiPanel";
 
 export type Goal = { id: string; title: string; note: string | null; status: "moving" | "paused" | "ready_to_restart"; steps: (Step & { position: number })[] };
 
@@ -51,7 +51,7 @@ export default function GoalCard({ goal, lang }: { goal: Goal; lang: Lang }) {
         ))}
       </form>
 
-      <RecoverPanel goalId={goal.id} lang={lang} highlight={goal.status !== "moving"} />
+      <HobatiPanel goalId={goal.id} lang={lang} highlight={goal.status !== "moving"} />
 
       <div className="mt-5">
         <div className="mb-2 flex justify-between text-sm text-muted">
