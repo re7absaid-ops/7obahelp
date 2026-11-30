@@ -6,7 +6,7 @@ export const dict = {
   ar: {
     dir: "rtl",
     brand: "حُوبا",
-    nav: { how: "كيف يعمل", product: "المنتج", signin: "تسجيل الدخول", cta: "ابدأ الآن", back: "العودة إلى مهامي", langLabel: "English", theme: "الوضع" },
+    nav: { how: "كيف يعمل", why: "لماذا حُوبا", product: "المنتج", signin: "تسجيل الدخول", cta: "ابدأ الآن", langLabel: "English", theme: "الوضع" },
     hero: {
       eyebrow: "رفيق الاستمرارية",
       title: "أهدافك تستحق طريقًا للعودة",
@@ -23,6 +23,15 @@ export const dict = {
       { h: "يعيدك", p: "يوفّر لك طريق عودة واضحًا" },
       { h: "يتعلم", p: "يتحسن مع كل رجوع" },
     ],
+    why: {
+      title: "لماذا حُوبا؟",
+      lead: "في اللهجة السودانية، «حُوبا» تعني «حاجة»، أي الشيء الذي يحتاجه الناس وقت الحاجة",
+      cards: [
+        { h: "«حوبتك جات»", p: "أي جاء وقت الحاجة إليك، اللحظة التي يلتفت فيها الجميع إلى من يعتمدون عليه" },
+        { h: "«فارس الحوبة»", p: "الشخص الذي يحتاجه الناس وقت الشدة، يحضر حين يغيب الحل ويبقى حتى يتضح الطريق" },
+      ],
+      close: "حوبة = الحل الذي تحتاجه وقت الحاجة، وهذا بالضبط ما نبنيه: رفيق يحضر عند تعثّرك ويعيدك إلى مسارك",
+    },
     final: "ابدأ بخطوة صغيرة اليوم",
     login: { title: "أهلًا بعودتك", sub: "أكمل من حيث توقفت", submit: "تسجيل الدخول", swapQ: "ليس لديك حساب؟", swapA: "أنشئ حسابًا" },
     signup: { title: "ابدأ رحلتك مع حُوبا", sub: "حساب واحد، وخطوات صغيرة تناسب حياتك", submit: "إنشاء حساب", swapQ: "لديك حساب؟", swapA: "سجّل الدخول" },
@@ -67,6 +76,12 @@ export const dict = {
       btn: "ساعدني على العودة", title: "اقتراح من الرفيق", loading: "يجهّز اقتراحًا", accept: "أضف هذه الخطوات", dismiss: "ليس الآن",
       hint: "لن يتغير شيء قبل موافقتك", error: "تعذّر تجهيز الاقتراح، حاول مجددًا", noKey: "الرفيق غير مفعّل بعد", rate: "وصلت للحد الأقصى هذه الساعة",
     },
+    hobati: {
+      btn: "حوبتي", title: "حوبتي، أنا متعثّر الآن", ask: "ما الذي حصل؟", loading: "يجهّز الحل",
+      reasons: { low_energy: "ما عندي طاقة اليوم", too_big: "المهمة أكبر مما توقعت", emergency: "انشغلت بظرف طارئ", forgot: "نسيت وفاتني الموعد" },
+      accept: "طبّق الحل", dismiss: "ليس الآن", close: "إغلاق", hint: "لن يتغير شيء قبل موافقتك", done: "تم، وعدنا إلى المسار",
+      error: "تعذّر تجهيز الحل، حاول مجددًا", aiNote: "اقتراح من الرفيق",
+    },
     recovery: {
       forgot: "نسيت كلمة المرور؟",
       fTitle: "استعادة كلمة المرور", fSub: "اكتب بريدك وسنرسل لك رابطًا لتعيين كلمة مرور جديدة", fSubmit: "أرسل الرابط",
@@ -79,27 +94,12 @@ export const dict = {
     quote: "أهدافك تستحق طريقًا للعودة",
     quoteSub: "حُوبا يرافقك بهدوء، ويعيدك للمسار حين تتغير الحياة",
     app: { setName: "ما الاسم الذي تحب أن نناديك به؟", setNameSave: "حفظ الاسم", title: "لوحتك", welcome: "أهلًا", empty: "لا توجد أهداف بعد", emptySub: "ستظهر أهدافك وخطواتك هنا بعد بناء وحدة الأهداف", signout: "تسجيل الخروج", setup: "لم يتم ربط Supabase بعد، لذلك لا يمكن حماية هذه الصفحة" },
-    summary: {
-      aria: "ملخص إنجازك", todayTitle: "اليوم", weekTitle: "هذا الأسبوع",
-      due: "مستحقة اليوم", done: "مكتملة", remaining: "متبقية", overdue: "متأخرة",
-      wTotal: "إجمالي المهام", wDone: "المكتملة", wPct: "نسبة الإنجاز", wOpen: "غير مكتملة",
-      undated: "خطوات بلا موعد: {n}، ولا تدخل في هذه الأرقام",
-      empty: "حدّد موعدًا لخطوة لتظهر في الملخص",
-    },
     footer: "© 7oba",
-    story: {
-      eyebrow: "قصة الاسم", title: "لماذا حُوبا؟", word: "حُوبا", link: "قصة الاسم",
-      lead: "في اللهجة السودانية، الحُوبة هي الحاجة، والشيء الذي يحتاجه الناس وقت الحاجة",
-      ex1: "«حوبتك جات»", ex1d: "أي جاء وقت الحاجة إليك",
-      ex2: "«فارس الحوبة»", ex2d: "هو من يحتاجه الناس وقت الشدة",
-      eq: "حُوبة = الحل الذي تحتاجه وقت الحاجة",
-      close: "وهكذا نريد أن يكون حُوبا: رفيقًا حاضرًا حين تتعثر، يعيدك للمسار بخطوة صغيرة",
-    },
   },
   en: {
     dir: "ltr",
     brand: "7oba",
-    nav: { how: "How it works", product: "Product", signin: "Sign in", cta: "Get started", back: "Back to my tasks", langLabel: "عربي", theme: "Mode" },
+    nav: { how: "How it works", why: "Why 7oba", product: "Product", signin: "Sign in", cta: "Get started", langLabel: "عربي", theme: "Mode" },
     hero: {
       eyebrow: "Continuity companion",
       title: "Your goals deserve a way back",
@@ -116,6 +116,15 @@ export const dict = {
       { h: "Recover", p: "Gives you a clear way back" },
       { h: "Learn", p: "Gets better with every return" },
     ],
+    why: {
+      title: "Why 7oba?",
+      lead: "In Sudanese Arabic, “Hoba” means “a need”, the very thing people reach for in their moment of need",
+      cards: [
+        { h: "“Hobatak jat”", p: "Your moment of need has come, the moment everyone turns to the one they rely on" },
+        { h: "“Fares al-Hoba”", p: "The person people count on in hardship, who shows up when the answer is missing and stays until the way is clear" },
+      ],
+      close: "Hoba = the solution you need at the time of need, and that is exactly what we are building: a companion that appears when you stall and brings you back on track",
+    },
     final: "Start with one small step today",
     login: { title: "Welcome back", sub: "Pick up where you left off", submit: "Sign in", swapQ: "No account yet?", swapA: "Create one" },
     signup: { title: "Start your journey with 7oba", sub: "One account, small steps that fit your life", submit: "Create account", swapQ: "Already have an account?", swapA: "Sign in" },
@@ -160,6 +169,12 @@ export const dict = {
       btn: "Help me get back", title: "Companion proposal", loading: "Preparing a proposal", accept: "Add these steps", dismiss: "Not now",
       hint: "Nothing changes until you approve", error: "Couldn't prepare a proposal, try again", noKey: "The companion isn't enabled yet", rate: "You've reached this hour's limit",
     },
+    hobati: {
+      btn: "My Hoba", title: "My Hoba, I'm stuck right now", ask: "What happened?", loading: "Preparing the fix",
+      reasons: { low_energy: "I have no energy today", too_big: "The task is bigger than I expected", emergency: "An emergency came up", forgot: "I forgot and missed the time" },
+      accept: "Apply the fix", dismiss: "Not now", close: "Close", hint: "Nothing changes until you approve", done: "Done, you're back on track",
+      error: "Couldn't prepare the fix, try again", aiNote: "Suggested by the companion",
+    },
     recovery: {
       forgot: "Forgot password?",
       fTitle: "Reset your password", fSub: "Enter your email and we'll send you a link to set a new password", fSubmit: "Send link",
@@ -172,21 +187,6 @@ export const dict = {
     quote: "Your goals deserve a way back",
     quoteSub: "7oba stays beside you and brings you back on track when life shifts",
     app: { setName: "What should we call you?", setNameSave: "Save name", title: "Your dashboard", welcome: "Welcome", empty: "No goals yet", emptySub: "Your goals and steps will appear here once the goals module is built", signout: "Sign out", setup: "Supabase is not connected yet, so this page can't be protected" },
-    summary: {
-      aria: "Your progress summary", todayTitle: "Today", weekTitle: "This week",
-      due: "Due today", done: "Completed", remaining: "Remaining", overdue: "Overdue",
-      wTotal: "Total tasks", wDone: "Completed", wPct: "Completion rate", wOpen: "Not completed",
-      undated: "Steps without a due date: {n}, not counted here",
-      empty: "Set a due date on a step and it will show up in the summary",
-    },
     footer: "© 7oba",
-    story: {
-      eyebrow: "The name", title: "Why 7oba?", word: "حُوبا", link: "The name",
-      lead: "In Sudanese Arabic, hooba means a need, and the thing people turn to in their moment of need",
-      ex1: "“Hobtak jaat”", ex1d: "meaning your moment of need has come, and they need you",
-      ex2: "“Faris al-hooba”", ex2d: "the person people count on in hard times",
-      eq: "Hooba = the solution you need, when you need it",
-      close: "That is what we want 7oba to be: a companion who is there when you stumble, bringing you back with one small step",
-    },
   },
 } as const;
