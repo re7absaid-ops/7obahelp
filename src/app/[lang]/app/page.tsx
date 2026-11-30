@@ -9,6 +9,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AppNav from "@/components/AppNav";
 import GoalCard, { type Goal } from "@/components/GoalCard";
+import PushSettings from "@/components/PushSettings";
 import ReminderWatcher, { type DueStep } from "@/components/ReminderWatcher";
 import { addGoal } from "./actions";
 import UsernameForm from "@/components/UsernameForm";
@@ -75,6 +76,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
         {supabaseConfigured && !loadError && <TodayFocus items={focus} hasGoals={goals.length > 0} lang={lang} />}
         {summary && <SummaryCards summary={summary} lang={lang} />}
         {supabaseConfigured && <ReminderWatcher steps={due} lang={lang} />}
+        {supabaseConfigured && !loadError && <PushSettings lang={lang} />}
         {!supabaseConfigured && (
           <p role="note" className="mb-8 rounded-2xl bg-peach p-4 text-[15px]" style={{ color: "var(--onpeach)" }}>{d.app.setup}</p>
         )}

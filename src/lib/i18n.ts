@@ -86,6 +86,15 @@ export const dict = {
     quoteSub: "حُوبا يرافقك بهدوء، ويعيدك للمسار حين تتغير الحياة",
     app: { setName: "ما الاسم الذي تحب أن نناديك به؟", setNameSave: "حفظ الاسم", title: "لوحتك", welcome: "أهلًا", empty: "لا توجد أهداف بعد", emptySub: "ستظهر أهدافك وخطواتك هنا بعد بناء وحدة الأهداف", signout: "تسجيل الخروج", setup: "لم يتم ربط Supabase بعد، لذلك لا يمكن حماية هذه الصفحة" },
     install: { btn: "تثبيت التطبيق", ios: "اضغط زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية»" },
+    reminders: {
+      title: "التنبيهات", lead: "نذكّرك بخطواتك في وقتها، حتى لو كان الموقع مغلقًا",
+      push: "إشعارات على هذا الجهاز", pushHint: "تصلك على الهاتف أو الكمبيوتر بدون فتح الموقع", turnOn: "تفعيل", turnOff: "إيقاف",
+      installFirst: "على iPhone ثبّت التطبيق أولًا من زر «تثبيت التطبيق» ثم افتحه من الشاشة الرئيسية وفعّل الإشعارات",
+      blocked: "الإشعارات محظورة في إعدادات المتصفح لهذا الموقع، فعّلها من هناك", unsupported: "هذا المتصفح لا يدعم الإشعارات",
+      email: "تذكير بالبريد الإلكتروني", emailHint: "نرسل لك بريدًا قصيرًا عند موعد الخطوة",
+      enabled: "تم تفعيل الإشعارات على هذا الجهاز", disabled: "تم إيقاف الإشعارات على هذا الجهاز", permNo: "لم يتم السماح بالإشعارات",
+      notReady: "الخدمة غير جاهزة بعد، حاول بعد قليل", error: "تعذّر الحفظ، حاول مجددًا",
+    },
     flow: {
       greet: { morning: "صباح الخير", noon: "طاب يومك", evening: "مساء الخير", night: "ليلة هادئة" },
       heroSub: "هذه رحلتك اليوم، خطوة واحدة في كل مرة",
@@ -195,6 +204,15 @@ export const dict = {
     quoteSub: "7oba stays beside you and brings you back on track when life shifts",
     app: { setName: "What should we call you?", setNameSave: "Save name", title: "Your dashboard", welcome: "Welcome", empty: "No goals yet", emptySub: "Your goals and steps will appear here once the goals module is built", signout: "Sign out", setup: "Supabase is not connected yet, so this page can't be protected" },
     install: { btn: "Install the app", ios: "Tap the Share button in Safari, then choose “Add to Home Screen”" },
+    reminders: {
+      title: "Reminders", lead: "We remind you of your steps on time, even when the site is closed",
+      push: "Notifications on this device", pushHint: "Reach your phone or computer without opening the site", turnOn: "Turn on", turnOff: "Turn off",
+      installFirst: "On iPhone, install the app first with “Install the app”, open it from your home screen, then turn on notifications",
+      blocked: "Notifications are blocked for this site in your browser settings, enable them there", unsupported: "This browser doesn't support notifications",
+      email: "Email reminders", emailHint: "We send a short email when a step is due",
+      enabled: "Notifications are on for this device", disabled: "Notifications are off for this device", permNo: "Notifications were not allowed",
+      notReady: "The service isn't ready yet, try again shortly", error: "Couldn't save, try again",
+    },
     flow: {
       greet: { morning: "Good morning", noon: "Have a great day", evening: "Good evening", night: "A calm night" },
       heroSub: "This is your journey today, one step at a time",
