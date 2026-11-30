@@ -41,13 +41,13 @@ export default function StepRow({ step, lang, L }: { step: Step; lang: Lang; L: 
           <input type="hidden" name="id" value={step.id} />
           <input type="hidden" name="done" value={String(!step.done)} />
           <button type="submit" role="checkbox" aria-checked={step.done} aria-label={L.done_aria} className="flex h-11 w-11 items-center justify-center">
-            <span className={`flex h-[22px] w-[22px] items-center justify-center rounded-[7px] border-2 ${step.done ? "border-primary bg-primary text-onp" : "border-sec"}`}>
-              {step.done && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}
+            <span className={`flex h-[26px] w-[26px] items-center justify-center rounded-full border-2 transition-all duration-300 ${step.done ? "scale-105 border-primary bg-primary text-onp" : "border-sec hover:scale-110 hover:border-primary"}`}>
+              {step.done && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path className="check-draw" d="M5 12l5 5 9-10" /></svg>}
             </span>
           </button>
         </form>
         <span className="min-w-0 flex-1">
-          <span className={`block break-words text-[15px] ${step.done ? "text-muted line-through" : ""}`}>{step.title}</span>
+          <span className={`block break-words text-[15px] transition-colors duration-300 ${step.done ? "text-muted line-through" : ""}`}>{step.title}</span>
           {step.due_at && <span className="block text-[13px] text-primary" suppressHydrationWarning>⏰ {dueLabel}</span>}
         </span>
         <button type="button" className={iconBtn} onClick={() => setRemOpen((v) => !v)} aria-expanded={remOpen} aria-label={R.open}>

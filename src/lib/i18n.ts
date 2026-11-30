@@ -85,6 +85,15 @@ export const dict = {
     quote: "أهدافك تستحق طريقًا للعودة",
     quoteSub: "حُوبا يرافقك بهدوء، ويعيدك للمسار حين تتغير الحياة",
     app: { setName: "ما الاسم الذي تحب أن نناديك به؟", setNameSave: "حفظ الاسم", title: "لوحتك", welcome: "أهلًا", empty: "لا توجد أهداف بعد", emptySub: "ستظهر أهدافك وخطواتك هنا بعد بناء وحدة الأهداف", signout: "تسجيل الخروج", setup: "لم يتم ربط Supabase بعد، لذلك لا يمكن حماية هذه الصفحة" },
+    flow: {
+      greet: { morning: "صباح الخير", noon: "طاب يومك", evening: "مساء الخير", night: "ليلة هادئة" },
+      heroSub: "هذه رحلتك اليوم، خطوة واحدة في كل مرة",
+      ringDay: "تقدّم اليوم", ringWeek: "تقدّم الأسبوع",
+      kicker: "خطوتك الآن", fromGoal: "من هدف", doneBtn: "أنجزتها", another: "خطوة أخرى",
+      noGoals: "أضف هدفك الأول وسنرسم لك المسار", noSteps: "أضف خطوة صغيرة لأحد أهدافك لتبدأ الرحلة", allDone: "أنجزت كل خطواتك، خذ نفسًا وافتخر بنفسك",
+      cheers: ["أحسنت، خطوة جميلة", "هكذا يُبنى الطريق", "تقدّمت أكثر مما تظن", "استمر، أنت في مسارك", "إنجاز يستحق الابتسامة"],
+      newGoal: "هدف جديد", pathAria: "مسار الهدف", bloom: "اكتمل المسار",
+    },
     summary: {
       aria: "ملخص إنجازك", todayTitle: "اليوم", weekTitle: "هذا الأسبوع",
       due: "مستحقة اليوم", done: "مكتملة", remaining: "متبقية", overdue: "متأخرة",
@@ -184,6 +193,15 @@ export const dict = {
     quote: "Your goals deserve a way back",
     quoteSub: "7oba stays beside you and brings you back on track when life shifts",
     app: { setName: "What should we call you?", setNameSave: "Save name", title: "Your dashboard", welcome: "Welcome", empty: "No goals yet", emptySub: "Your goals and steps will appear here once the goals module is built", signout: "Sign out", setup: "Supabase is not connected yet, so this page can't be protected" },
+    flow: {
+      greet: { morning: "Good morning", noon: "Have a great day", evening: "Good evening", night: "A calm night" },
+      heroSub: "This is your journey today, one step at a time",
+      ringDay: "Today's progress", ringWeek: "This week's progress",
+      kicker: "Your step now", fromGoal: "From goal", doneBtn: "I did it", another: "Another step",
+      noGoals: "Add your first goal and we'll draw your path", noSteps: "Add a small step to one of your goals to begin the journey", allDone: "You finished all your steps, take a breath and be proud",
+      cheers: ["Well done, a lovely step", "This is how a road is built", "You've come further than you think", "Keep going, you're on your path", "An achievement worth a smile"],
+      newGoal: "New goal", pathAria: "Goal path", bloom: "Path complete",
+    },
     summary: {
       aria: "Your progress summary", todayTitle: "Today", weekTitle: "This week",
       due: "Due today", done: "Completed", remaining: "Remaining", overdue: "Overdue",

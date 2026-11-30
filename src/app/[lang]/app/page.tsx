@@ -14,6 +14,8 @@ import { addGoal } from "./actions";
 import UsernameForm from "@/components/UsernameForm";
 import SummaryCards, { type Summary } from "@/components/SummaryCards";
 import TimezoneSync from "@/components/TimezoneSync";
+import GreetingHero from "@/components/GreetingHero";
+import TodayFocus, { type FocusItem } from "@/components/TodayFocus";
 
 export default async function AppHome({ params }: { params: { lang: string } }) {
   cookies(); // opt into dynamic rendering: this page depends on the session
@@ -47,6 +49,14 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
   const due: DueStep[] = goals.flatMap((g) =>
     g.steps.filter((s) => s.due_at && !s.done).map((s) => ({ id: s.id, title: s.title, goal: g.title, due_at: s.due_at!, remind_before_min: s.remind_before_min }))
   );
+  // Next steps to focus on: dated steps first (earliest first), then the rest in goal order. Real data only.
+  const pendingAll = goals.flatMap((g) => [...g.steps].sort((a, b) => a.position - b.position).filter((s) => !s.done).map((s) => ({ id: s.id, title: s.title, goal: g.title, due_at: s.due_at })));
+  const focus: FocusItem[] = [
+    ...pendingAll.filter((s) => s.due_at).sort((a, b) => new Date(a.due_at!).getTime() - new Date(b.due_at!).getTime()),
+    ...pendingAll.filter((s) => !s.due_at),
+  ].slice(0, 6);
+  const ringIsDay = !!summary && summary.day.due > 0;
+  const ring: number | null = !summary ? null : ringIsDay ? Math.round((summary.day.done / summary.day.due) * 100) : summary.week.percent;
   const msgs = d.welcome;
   const welcome = msgs[Math.floor(Math.random() * msgs.length)];
 
@@ -55,16 +65,14 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
       <Header lang={lang} />
       <main className="mx-auto max-w-[1200px] px-6 py-14">
         <AppNav lang={lang} active="goals" />
-        <h1 className="mb-2 text-4xl font-extrabold">{d.app.title}</h1>
-        {name ? (
-          <p className="mb-4 text-lg text-muted">{d.app.welcome}{lang === "ar" ? "،" : ","} {name}</p>
+        {supabaseConfigured ? (
+          <GreetingHero name={name} lang={lang} ring={ring} ringIsDay={ringIsDay} welcome={welcome} />
         ) : (
-          supabaseConfigured && <UsernameForm lang={lang} />
+          <h1 className="mb-6 text-4xl font-extrabold">{d.app.title}</h1>
         )}
-        {supabaseConfigured && (
-          <p role="status" className="mb-8 rounded-2xl bg-peach p-5 text-lg font-bold" style={{ color: "var(--onpeach)" }}>{welcome}</p>
-        )}
+        {supabaseConfigured && !name && <UsernameForm lang={lang} />}
         {supabaseConfigured && <TimezoneSync current={savedTz} />}
+        {supabaseConfigured && !loadError && <TodayFocus items={focus} hasGoals={goals.length > 0} lang={lang} />}
         {summary && <SummaryCards summary={summary} lang={lang} />}
         {supabaseConfigured && <ReminderWatcher steps={due} lang={lang} />}
         {!supabaseConfigured && (
@@ -72,13 +80,18 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
         )}
         {supabaseConfigured && (
           <>
-            <form action={addGoal} className="mb-8 grid gap-3 rounded-xl3 border border-border bg-card p-6">
+            <details className="rise group mb-8 rounded-xl3 border border-border bg-card" style={{ ["--i" as string]: 3 }} open={goals.length === 0}>
+              <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-6 text-lg font-extrabold text-primary">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-tint text-xl transition-transform duration-300 group-open:rotate-45" aria-hidden="true">+</span>
+                {d.flow.newGoal}
+              </summary>
+            <form action={addGoal} className="grid gap-3 px-6 pb-6">
               <input type="hidden" name="lang" value={lang} />
-              <h2 className="m-0 text-xl font-bold">{d.goals.add}</h2>
               <input name="title" className="field" maxLength={200} placeholder={d.goals.titlePh} aria-label={d.goals.titlePh} required />
               <input name="note" className="field" maxLength={1000} placeholder={d.goals.notePh} aria-label={d.goals.notePh} />
               <div><button className="btn btn-primary" type="submit">{d.goals.add}</button></div>
             </form>
+            </details>
             {loadError && <p role="alert" className="mb-6 text-[15px]" style={{ color: "#B3402A" }}>{d.goals.error}</p>}
             {goals.length === 0 && !loadError ? (
               <section className="rounded-xl3 border border-border bg-card p-8">
@@ -87,7 +100,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
               </section>
             ) : (
               <div className="grid gap-5 md:grid-cols-2">
-                {goals.map((g) => <GoalCard key={g.id} goal={g} lang={lang} />)}
+                {goals.map((g, i) => <GoalCard key={g.id} goal={g} lang={lang} index={i} />)}
               </div>
             )}
           </>

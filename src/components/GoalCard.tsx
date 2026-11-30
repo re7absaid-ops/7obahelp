@@ -4,10 +4,11 @@ import { addStep, deleteGoal, setGoalStatus, updateGoal } from "@/app/[lang]/app
 import { dict, type Lang } from "@/lib/i18n";
 import StepRow, { type Step } from "./StepRow";
 import HobatiPanel from "./HobatiPanel";
+import PathProgress from "./PathProgress";
 
 export type Goal = { id: string; title: string; note: string | null; status: "moving" | "paused" | "ready_to_restart"; steps: (Step & { position: number })[] };
 
-export default function GoalCard({ goal, lang }: { goal: Goal; lang: Lang }) {
+export default function GoalCard({ goal, lang, index = 0 }: { goal: Goal; lang: Lang; index?: number }) {
   const L = dict[lang].goals;
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -18,7 +19,7 @@ export default function GoalCard({ goal, lang }: { goal: Goal; lang: Lang }) {
   const nf = new Intl.NumberFormat(lang === "ar" ? "ar-SA" : "en");
 
   return (
-    <article className="rounded-xl3 border border-border bg-card p-6">
+    <article className="goal-card rise rounded-xl3 border border-border p-6" style={{ ["--i" as string]: index + 3 }}>
       {editing ? (
         <form action={async (fd) => { await updateGoal(fd); setEditing(false); }} className="grid gap-3">
           <input type="hidden" name="lang" value={lang} />
@@ -54,12 +55,10 @@ export default function GoalCard({ goal, lang }: { goal: Goal; lang: Lang }) {
       <HobatiPanel goalId={goal.id} lang={lang} highlight={goal.status !== "moving"} />
 
       <div className="mt-5">
-        <div className="mb-2 flex justify-between text-sm text-muted">
+        <PathProgress done={doneCount} total={steps.length} lang={lang} />
+        <div className="mt-1 flex justify-between text-sm font-bold text-muted">
           <span>{L.steps}</span>
           <span>{nf.format(doneCount)} {L.of} {nf.format(steps.length)} {L.done}</span>
-        </div>
-        <div className="h-2 overflow-hidden rounded-full bg-border" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
         </div>
       </div>
 
