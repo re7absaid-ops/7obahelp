@@ -95,6 +95,14 @@ export const dict = {
       enabled: "تم تفعيل الإشعارات على هذا الجهاز", disabled: "تم إيقاف الإشعارات على هذا الجهاز", permNo: "لم يتم السماح بالإشعارات",
       notReady: "الخدمة غير جاهزة بعد، حاول بعد قليل", error: "تعذّر الحفظ، حاول مجددًا",
     },
+    play: {
+      nav: "ساحة حوبا", title: "ساحة حوبا", sub: "مساحة لتستريح وتلعب وترى ثمرة إنجازك",
+      gardenTitle: "حديقتك", gardenLead: "كل خطوة تنجزها تُنبت زهرة جديدة", gardenEmpty: "أنجز خطوتك الأولى لتنبت أول زهرة", flowers: "زهرة", goalsWord: "هدف",
+      gameTitle: "فقاعات الهدوء", gameLead: "30 ثانية لتلتقط أنفاسك: افقع الفقاعات، والذهبية بخمس نقاط", gameAria: "لعبة فقاعات الهدوء، اضغط على الفقاعات أو استخدم المسافة",
+      idle: "خذ نفسًا عميقًا وابدأ", start: "ابدأ", again: "العب مرة أخرى", score: "النقاط", sec: "ث", best: "الأفضل",
+      endLow: "بداية هادئة، خذ نفسًا عميقًا", endMid: "رائع، عقلك صار أهدأ", endHigh: "مذهل، تركيزك في أعلى حالاته",
+      teaser: "ساحة حوبا", teaserSub: "حديقة تنمو بإنجازك ولعبة قصيرة تهدّئك", open: "افتح",
+    },
     flow: {
       greet: { morning: "صباح الخير", noon: "طاب يومك", evening: "مساء الخير", night: "ليلة هادئة" },
       heroSub: "هذه رحلتك اليوم، خطوة واحدة في كل مرة",
@@ -212,6 +220,14 @@ export const dict = {
       email: "Email reminders", emailHint: "We send a short email when a step is due",
       enabled: "Notifications are on for this device", disabled: "Notifications are off for this device", permNo: "Notifications were not allowed",
       notReady: "The service isn't ready yet, try again shortly", error: "Couldn't save, try again",
+    },
+    play: {
+      nav: "Hoba Yard", title: "Hoba Yard", sub: "A space to rest, play and see the fruit of your progress",
+      gardenTitle: "Your garden", gardenLead: "Every step you finish grows a new flower", gardenEmpty: "Finish your first step to grow your first flower", flowers: "flowers", goalsWord: "goals",
+      gameTitle: "Calm Bubbles", gameLead: "30 seconds to catch your breath: pop the bubbles, golden ones are worth five", gameAria: "Calm Bubbles game, tap the bubbles or use the space bar",
+      idle: "Take a deep breath and begin", start: "Start", again: "Play again", score: "Score", sec: "s", best: "Best",
+      endLow: "A calm start, take a deep breath", endMid: "Great, your mind is calmer", endHigh: "Amazing, your focus is at its best",
+      teaser: "Hoba Yard", teaserSub: "A garden that grows with your progress and a short game to calm you", open: "Open",
     },
     flow: {
       greet: { morning: "Good morning", noon: "Have a great day", evening: "Good evening", night: "A calm night" },

@@ -85,3 +85,9 @@ body::after { width:52vw; height:52vw; bottom:-20vw; inset-inline-end:-14vw; bac
   box-shadow: 0 24px 50px -18px color-mix(in srgb, var(--primary) 70%, transparent), inset 0 -10px 24px color-mix(in srgb, var(--primary) 30%, transparent); }
 .orb-ring { position:absolute; inset:0; border-radius:50%; border:1.5px dashed color-mix(in srgb, var(--primary) 40%, transparent); animation: orbit 40s linear infinite; }
 .orb-dot { position:absolute; top:-5px; left:50%; width:10px; height:10px; margin-left:-5px; border-radius:50%; background: var(--acc); }
+
+/* ---------- page transitions + sway ---------- */
+@keyframes pagein { from { opacity:0; transform: translateY(10px) } to { opacity:1; transform:none } }
+@keyframes sway { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+.page-in { animation: pagein .5s cubic-bezier(.2,.7,.2,1) both; }
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite; }

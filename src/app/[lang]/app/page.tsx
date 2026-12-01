@@ -74,6 +74,13 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
         {supabaseConfigured && !name && <UsernameForm lang={lang} />}
         {supabaseConfigured && <TimezoneSync current={savedTz} />}
         {supabaseConfigured && !loadError && <TodayFocus items={focus} hasGoals={goals.length > 0} lang={lang} />}
+        {supabaseConfigured && !loadError && (
+          <Link href={`/${lang}/app/play`} className="soft-card rise group mb-8 flex items-center gap-5 p-5 no-underline transition-transform duration-300 hover:-translate-y-1" style={{ ["--i" as string]: 3, color: "inherit" }}>
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl" style={{ background: "linear-gradient(135deg, var(--acc), var(--sec))" }} aria-hidden="true">🌼</span>
+            <span className="min-w-0 flex-1"><b className="block text-lg font-semibold">{d.play.teaser}</b><span className="text-[15px] text-muted">{d.play.teaserSub}</span></span>
+            <span className="pill transition-colors group-hover:bg-tint">{d.play.open}</span>
+          </Link>
+        )}
         {summary && <SummaryCards summary={summary} lang={lang} />}
         {supabaseConfigured && <ReminderWatcher steps={due} lang={lang} />}
         {supabaseConfigured && !loadError && <PushSettings lang={lang} />}
