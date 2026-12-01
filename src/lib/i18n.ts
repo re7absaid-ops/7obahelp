@@ -103,6 +103,10 @@ export const dict = {
       endLow: "بداية هادئة، خذ نفسًا عميقًا", endMid: "رائع، عقلك صار أهدأ", endHigh: "مذهل، تركيزك في أعلى حالاته",
       teaser: "ساحة حوبا", teaserSub: "حديقة تنمو بإنجازك ولعبة قصيرة تهدّئك", open: "افتح",
     },
+    deadline: {
+      label: "موعد الانتهاء (اختياري)", week: "أسبوع", month: "شهر", quarter: "3 أشهر", none: "بدون موعد",
+      left: "باقي {n} يومًا", leftOne: "باقي يوم واحد", today: "ينتهي اليوم", late: "انتهى الموعد، لا بأس، أعد جدولته", by: "حتى",
+    },
     flow: {
       greet: { morning: "صباح الخير", noon: "طاب يومك", evening: "مساء الخير", night: "ليلة هادئة" },
       heroSub: "هذه رحلتك اليوم، خطوة واحدة في كل مرة",
@@ -228,6 +232,10 @@ export const dict = {
       idle: "Take a deep breath and begin", start: "Start", again: "Play again", score: "Score", sec: "s", best: "Best",
       endLow: "A calm start, take a deep breath", endMid: "Great, your mind is calmer", endHigh: "Amazing, your focus is at its best",
       teaser: "Hoba Yard", teaserSub: "A garden that grows with your progress and a short game to calm you", open: "Open",
+    },
+    deadline: {
+      label: "Target date (optional)", week: "1 week", month: "1 month", quarter: "3 months", none: "No date",
+      left: "{n} days left", leftOne: "1 day left", today: "Due today", late: "Date passed, no worries, reschedule it", by: "by",
     },
     flow: {
       greet: { morning: "Good morning", noon: "Have a great day", evening: "Good evening", night: "A calm night" },

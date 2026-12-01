@@ -15,12 +15,18 @@ async function ctx(fd: FormData) {
   return { supabase, lang, done: () => revalidatePath(`/${lang}/app`) };
 }
 
+function dueDate(v: FormDataEntryValue | null) {
+  const s = typeof v === "string" ? v.trim() : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  return Number.isNaN(Date.parse(s)) ? null : s;
+}
+
 export async function addGoal(fd: FormData) {
   const { supabase, done } = await ctx(fd);
   const title = clean(fd.get("title"), 200);
   if (!title) return;
   const note = clean(fd.get("note"), 1000) || null;
-  const { error } = await supabase.from("goals").insert({ title, note });
+  const { error } = await supabase.from("goals").insert({ title, note, due_date: dueDate(fd.get("due_date")) });
   if (error) throw error;
   done();
 }
@@ -31,7 +37,7 @@ export async function updateGoal(fd: FormData) {
   const title = clean(fd.get("title"), 200);
   if (!id || !title) return;
   const note = clean(fd.get("note"), 1000) || null;
-  const { error } = await supabase.from("goals").update({ title, note }).eq("id", id);
+  const { error } = await supabase.from("goals").update({ title, note, due_date: dueDate(fd.get("due_date")) }).eq("id", id);
   if (error) throw error;
   done();
 }

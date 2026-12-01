@@ -1,12 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { addStep, deleteGoal, setGoalStatus, updateGoal } from "@/app/[lang]/app/actions";
 import { dict, type Lang } from "@/lib/i18n";
 import StepRow, { type Step } from "./StepRow";
 import HobatiPanel from "./HobatiPanel";
 import PathProgress from "./PathProgress";
+import DeadlinePicker from "./DeadlinePicker";
 
-export type Goal = { id: string; title: string; note: string | null; status: "moving" | "paused" | "ready_to_restart"; steps: (Step & { position: number })[] };
+export type Goal = { id: string; title: string; note: string | null; status: "moving" | "paused" | "ready_to_restart"; due_date: string | null; steps: (Step & { position: number })[] };
 
 export default function GoalCard({ goal, lang, index = 0 }: { goal: Goal; lang: Lang; index?: number }) {
   const L = dict[lang].goals;
@@ -17,6 +18,17 @@ export default function GoalCard({ goal, lang, index = 0 }: { goal: Goal; lang: 
   const pct = steps.length ? Math.round((doneCount / steps.length) * 100) : 0;
   const nextPos = steps.reduce((m, s) => Math.max(m, s.position), -1) + 1;
   const nf = new Intl.NumberFormat("en-US");
+  const D = dict[lang].deadline;
+  const [days, setDays] = useState<number | null>(null);
+  useEffect(() => {
+    if (!goal.due_date) { setDays(null); return; }
+    const [y, m, d] = goal.due_date.split("-").map(Number);
+    const now = new Date();
+    const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    setDays(Math.round((new Date(y, m - 1, d).getTime() - t0) / 86400000));
+  }, [goal.due_date]);
+  const dueText = days === null ? null : days < 0 ? D.late : days === 0 ? D.today : days === 1 ? D.leftOne : D.left.replace("{n}", nf.format(days));
+  const dueTone = days === null ? "" : days < 0 ? "border-border text-muted" : days <= 3 ? "border-primary bg-tint text-primary" : "border-border text-muted";
 
   return (
     <article className="goal-card rise rounded-xl3 border border-border p-6" style={{ ["--i" as string]: index + 3 }}>
@@ -26,6 +38,7 @@ export default function GoalCard({ goal, lang, index = 0 }: { goal: Goal; lang: 
           <input type="hidden" name="id" value={goal.id} />
           <input name="title" className="field" defaultValue={goal.title} maxLength={200} required autoFocus aria-label={L.titlePh} />
           <input name="note" className="field" defaultValue={goal.note ?? ""} maxLength={1000} placeholder={L.notePh} aria-label={L.notePh} />
+          <DeadlinePicker lang={lang} defaultValue={goal.due_date} />
           <div className="flex gap-2">
             <button className="btn btn-primary" type="submit">{L.save}</button>
             <button className="btn btn-ghost" type="button" onClick={() => setEditing(false)}>{L.cancel}</button>
@@ -36,6 +49,12 @@ export default function GoalCard({ goal, lang, index = 0 }: { goal: Goal; lang: 
           <div className="min-w-0 flex-1">
             <h3 className="m-0 break-words text-xl font-bold">{goal.title}</h3>
             {goal.note && <p className="m-0 mt-1 break-words text-[15px] text-muted">{goal.note}</p>}
+            {goal.due_date && dueText && (
+              <p className={`m-0 mt-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-bold ${dueTone}`}>
+                <span aria-hidden="true">⏳</span>{dueText}
+                <span className="font-normal opacity-80" dir="ltr">· {D.by} {goal.due_date}</span>
+              </p>
+            )}
           </div>
           <button type="button" className="pill" onClick={() => setEditing(true)}>{L.edit}</button>
         </div>

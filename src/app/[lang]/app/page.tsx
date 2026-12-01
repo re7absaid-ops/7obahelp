@@ -12,6 +12,7 @@ import GoalCard, { type Goal } from "@/components/GoalCard";
 import PushSettings from "@/components/PushSettings";
 import ReminderWatcher, { type DueStep } from "@/components/ReminderWatcher";
 import { addGoal } from "./actions";
+import DeadlinePicker from "@/components/DeadlinePicker";
 import UsernameForm from "@/components/UsernameForm";
 import SummaryCards, { type Summary } from "@/components/SummaryCards";
 import TimezoneSync from "@/components/TimezoneSync";
@@ -36,7 +37,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
     name = ((data.user.user_metadata?.full_name as string) || "").trim() || null;
     const res = await supabase
       .from("goals")
-      .select("id,title,note,status,steps(id,title,done,position,due_at,remind_before_min)")
+      .select("id,title,note,status,due_date,steps(id,title,done,position,due_at,remind_before_min)")
       .order("created_at", { ascending: false });
     if (res.error) loadError = true;
     else goals = (res.data ?? []) as unknown as Goal[];
@@ -98,6 +99,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
               <input type="hidden" name="lang" value={lang} />
               <input name="title" className="field" maxLength={200} placeholder={d.goals.titlePh} aria-label={d.goals.titlePh} required />
               <input name="note" className="field" maxLength={1000} placeholder={d.goals.notePh} aria-label={d.goals.notePh} />
+              <DeadlinePicker lang={lang} />
               <div><button className="btn btn-primary" type="submit">{d.goals.add}</button></div>
             </form>
             </details>
