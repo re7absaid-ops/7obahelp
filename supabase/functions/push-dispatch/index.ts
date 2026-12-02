@@ -11,6 +11,17 @@ const SMTP_PASS = Deno.env.get("SMTP_PASS");
 
 const b64url = (u: Uint8Array) => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+// RFC 2047 subject (base64 encoded-words, split on character boundaries) and base64 MIME bodies,
+// so Arabic renders correctly in every mail client.
+const enc = new TextEncoder();
+const b64 = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+function encSubject(text: string) {
+  const words: string[] = []; let cur = "";
+  for (const ch of text) { if (enc.encode(cur + ch).length > 42) { words.push(cur); cur = ch; } else cur += ch; }
+  if (cur) words.push(cur);
+  return words.map((w) => `=?UTF-8?B?${b64(enc.encode(w))}?=`).join(" ");
+}
+const b64Body = (t: string) => (b64(enc.encode(t)).match(/.{1,76}/g) ?? []).join("\r\n");
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
 async function ensureVapid() {
@@ -98,7 +109,13 @@ async function dispatch() {
       if (wantsEmail && smtp) {
         attempted++;
         try {
-          await smtp.send({ from: `7oba <${SMTP_USER}>`, to: userRes.data.user!.email!, subject: `${t.head}: ${r.title}`.slice(0, 200), content: `${t.head}\n${r.title}\n${r.goal_title}\n${APP_URL}/${t.ar ? "ar" : "en"}/app`, html: emailHtml(r, t) });
+          await smtp.send({
+            from: `7oba <${SMTP_USER}>`, to: userRes.data.user!.email!, subject: encSubject(`${t.head}: ${r.title}`.slice(0, 120)),
+            mimeContent: [
+              { mimeType: 'text/plain; charset="utf-8"', content: b64Body(`${t.head}\n${r.title}\n${r.goal_title}\n${APP_URL}/${t.ar ? "ar" : "en"}/app`), transferEncoding: "base64" },
+              { mimeType: 'text/html; charset="utf-8"', content: b64Body(emailHtml(r, t)), transferEncoding: "base64" },
+            ],
+          });
           delivered++;
         } catch (e) { console.error("email failed:", (e as Error).message); }
       }
