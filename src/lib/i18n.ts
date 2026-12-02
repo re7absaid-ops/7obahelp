@@ -112,6 +112,21 @@ export const dict = {
       deleteTitle: "حذف حسابي وبياناتي", deleteBody: "سيُحذف حسابك وكل أهدافك وخطواتك ورسائلك نهائيًا، ولا يمكن التراجع عن ذلك.",
       deleteHint: "للتأكيد اكتب DELETE بالأحرف الإنجليزية", deleteBtn: "احذف حسابي نهائيًا",
     },
+    weekly: {
+      title: "ما تقوله حوبتي عن أسلوبك", sub: "قراءة هادئة من آخر 28 يومًا من استخدامك حوبتي، دون أي حكم",
+      reasonsTitle: "أسباب التعثر", thisWeek: "هذا الأسبوع", lastWeek: "الأسبوع الماضي",
+      trendDown: "أقل من قبل، وهذا تقدم جميل", trendUp: "أكثر من قبل، وهذا طبيعي، خذ نَفَسًا وابدأ بخطوة صغيرة", trendSame: "بنفس الوتيرة",
+      tips: {
+        low_energy: "أكثر ما يعيقك قلة الطاقة. جرّب جدولة خطواتك الأخف في أوقات التعب، وأبقِ خطوة الخمس دقائق جاهزة",
+        too_big: "أكثر ما يعيقك أن المهام تكبر. جرّب أن تكتب الخطوة بحجم يُنجز في 15 دقيقة أو أقل",
+        emergency: "الظروف الطارئة هي أكثر ما يقطعك. اترك مساحة فارغة في جدولك، ولا تملأ كل الأيام بالخطوات",
+        forgot: "النسيان هو أكثر ما يفوّتك. فعّل التذكيرات وضع لكل خطوة موعدًا قريبًا من وقت تذكّرك",
+      },
+      pattern: "تميل للتعثر غالبًا يوم {day} في {time}. جرّب أن تجعل خطواتك في ذلك الوقت أخف",
+      days: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+      times: { morning: "الصباح", afternoon: "ما بعد الظهر", evening: "المساء", night: "الليل" },
+      note: "هذه القراءة مبنية فقط على ما سجّلته أنت في حوبتي",
+    },
     flow: {
       greet: { morning: "صباح الخير", noon: "طاب يومك", evening: "مساء الخير", night: "ليلة هادئة" },
       heroSub: "هذه رحلتك اليوم، خطوة واحدة في كل مرة",
@@ -246,6 +261,21 @@ export const dict = {
       privacy: "Privacy", terms: "Terms", updated: "Last updated",
       deleteTitle: "Delete my account and data", deleteBody: "Your account and all your goals, steps and messages will be permanently deleted. This cannot be undone.",
       deleteHint: "To confirm, type DELETE", deleteBtn: "Delete my account permanently",
+    },
+    weekly: {
+      title: "What Hobati notices about you", sub: "A calm read of your last 28 days with Hobati, without judgment",
+      reasonsTitle: "Why you stumbled", thisWeek: "this week", lastWeek: "last week",
+      trendDown: "Fewer than before, lovely progress", trendUp: "More than before, which is normal. Take a breath and start with one small step", trendSame: "At the same pace",
+      tips: {
+        low_energy: "Low energy is what holds you back most. Try scheduling your lightest steps for tired times, and keep a five-minute step ready",
+        too_big: "Tasks growing too big is what holds you back most. Try writing steps you can finish in 15 minutes or less",
+        emergency: "Emergencies interrupt you most. Leave open space in your schedule instead of filling every day with steps",
+        forgot: "Forgetting is what trips you up most. Turn on reminders and give each step a time close to when you tend to remember",
+      },
+      pattern: "You tend to stumble most on {day} in the {time}. Try making your steps lighter then",
+      days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      times: { morning: "morning", afternoon: "afternoon", evening: "evening", night: "night" },
+      note: "This is based only on what you logged in Hobati",
     },
     flow: {
       greet: { morning: "Good morning", noon: "Have a great day", evening: "Good evening", night: "A calm night" },

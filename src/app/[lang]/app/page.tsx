@@ -12,6 +12,7 @@ import GoalCard, { type Goal } from "@/components/GoalCard";
 import PushSettings from "@/components/PushSettings";
 import ReminderWatcher, { type DueStep } from "@/components/ReminderWatcher";
 import { addGoal } from "./actions";
+import WeeklyPatterns, { type HobatiLog } from "@/components/WeeklyPatterns";
 import DeleteAccount from "@/components/DeleteAccount";
 import DeadlinePicker from "@/components/DeadlinePicker";
 import UsernameForm from "@/components/UsernameForm";
@@ -31,6 +32,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
   let loadError = false;
   let summary: Summary | null = null;
   let savedTz: string | null = null;
+  let hlogs: HobatiLog[] = [];
   if (supabaseConfigured) {
     const supabase = createClient();
     const { data } = await supabase.auth.getUser();
@@ -45,6 +47,9 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
     // Summary: computed in the database from the user's real steps, in the user's own time zone
     const prof = await supabase.from("profiles").select("timezone").eq("id", data.user.id).maybeSingle();
     savedTz = (prof.data?.timezone as string | null) ?? null;
+    const since = new Date(Date.now() - 28 * 86400000).toISOString();
+    const hl = await supabase.from("hobati_logs").select("reason,created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(500);
+    if (!hl.error) hlogs = (hl.data ?? []) as HobatiLog[];
     const sum = await supabase.rpc("home_summary", { p_tz: savedTz ?? "Asia/Riyadh" });
     if (!sum.error && sum.data) summary = sum.data as Summary;
   }
@@ -84,6 +89,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
           </Link>
         )}
         {summary && <SummaryCards summary={summary} lang={lang} />}
+        {supabaseConfigured && !loadError && <WeeklyPatterns logs={hlogs} lang={lang} tz={savedTz ?? "Asia/Riyadh"} />}
         {supabaseConfigured && <ReminderWatcher steps={due} lang={lang} />}
         {supabaseConfigured && !loadError && <PushSettings lang={lang} />}
         {!supabaseConfigured && (
