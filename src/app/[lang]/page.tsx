@@ -4,6 +4,7 @@ import { dict, isLang } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
+import Showcase from "@/components/Showcase";
 
 export default function Landing({ params }: { params: { lang: string } }) {
   if (!isLang(params.lang)) notFound();
@@ -66,6 +67,8 @@ export default function Landing({ params }: { params: { lang: string } }) {
           ))}
         </ol>
       </section>
+
+      <Showcase lang={lang} />
 
       {/* The name */}
       <section id="name" className="mx-auto max-w-[1200px] px-5 pb-16 md:pb-24">

@@ -127,6 +127,16 @@ export const dict = {
       times: { morning: "الصباح", afternoon: "ما بعد الظهر", evening: "المساء", night: "الليل" },
       note: "هذه القراءة مبنية فقط على ما سجّلته أنت في حوبتي",
     },
+    showcase: {
+      title: "هكذا يبدو الطريق داخل حُوبا", sub: "مسار واضح لكل هدف، وحل لطيف عند التعثر، وتذكير يصلك حتى والموقع مغلق",
+      sample: "الشاشات أدناه أمثلة توضيحية بنصوص تجريبية، وليست بيانات مستخدم حقيقي",
+      f1: "هدفك ومساره", f2: "حوبتي عند التعثر", f3: "تذكير يصلك أينما كنت",
+      goal: "أتعلم لغة جديدة", due: "باقي 12 يومًا",
+      steps: ["اختيار تطبيق للتعلم", "عشر دقائق كل صباح", "مراجعة كلمات الأسبوع", "محادثة قصيرة مع صديق", "اختبار صغير للتقدم"],
+      reply: "لا بأس، الطاقة تتغير. خطوة صغيرة اليوم تكفي",
+      now: "الآن", notifHead: "تذكير بخطوتك", notifBody: "عشر دقائق كل صباح (بعد 10 دقائق)", snooze1: "أجّل ساعة", snooze2: "غدًا",
+      mail: "ويصلك أيضًا على بريدك بتصميم هادئ يفتح خطوتك مباشرة",
+    },
     flow: {
       greet: { morning: "صباح الخير", noon: "طاب يومك", evening: "مساء الخير", night: "ليلة هادئة" },
       heroSub: "هذه رحلتك اليوم، خطوة واحدة في كل مرة",
@@ -276,6 +286,16 @@ export const dict = {
       days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
       times: { morning: "morning", afternoon: "afternoon", evening: "evening", night: "night" },
       note: "This is based only on what you logged in Hobati",
+    },
+    showcase: {
+      title: "How the path looks inside 7oba", sub: "A clear path for every goal, a gentle fix when you stumble, and a reminder that reaches you even when the site is closed",
+      sample: "The screens below are illustrative examples with sample text, not real user data",
+      f1: "Your goal and its path", f2: "Hobati when you stumble", f3: "A reminder that finds you",
+      goal: "Learn a new language", due: "12 days left",
+      steps: ["Pick a learning app", "Ten minutes every morning", "Review this week's words", "Short chat with a friend", "A small progress quiz"],
+      reply: "That's fine, energy comes and goes. One small step today is enough",
+      now: "now", notifHead: "A reminder for your step", notifBody: "Ten minutes every morning (in 10 minutes)", snooze1: "Snooze 1h", snooze2: "Tomorrow",
+      mail: "It also reaches your inbox in a calm design that opens your step directly",
     },
     flow: {
       greet: { morning: "Good morning", noon: "Have a great day", evening: "Good evening", night: "A calm night" },
