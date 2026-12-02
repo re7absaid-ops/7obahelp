@@ -1,3 +1,4 @@
+import ScrollTop from "@/components/ScrollTop";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { dict, isLang, LANGS } from "@/lib/i18n";
@@ -28,7 +29,7 @@ export default function RootLayout({ children, params }: { children: React.React
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body>{children}</body>
+      <body>{children}<ScrollTop lang={params.lang} /></body>
     </html>
   );
 }
