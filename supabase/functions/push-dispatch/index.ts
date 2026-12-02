@@ -92,7 +92,7 @@ async function dispatch() {
 
       for (const s of subs ?? []) {
         attempted++;
-        const payload = JSON.stringify({ title: t.head, body: t.body, url: `/${t.ar ? "ar" : "en"}/app`, tag: `${r.step_id}:${r.kind}` });
+        const payload = JSON.stringify({ title: t.head, body: t.body, url: `/${t.ar ? "ar" : "en"}/app`, tag: `${r.step_id}:${r.kind}`, step: r.step_id, actions: [{ action: "s60", title: t.ar ? "أجّل ساعة" : "Snooze 1h" }, { action: "s1440", title: t.ar ? "غدًا" : "Tomorrow" }] });
         try {
           await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } }, payload, { TTL: 3600, urgency: "high" });
           delivered++;
