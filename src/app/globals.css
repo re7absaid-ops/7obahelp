@@ -91,3 +91,15 @@ body::after { width:52vw; height:52vw; bottom:-20vw; inset-inline-end:-14vw; bac
 @keyframes sway { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
 .page-in { animation: pagein .5s cubic-bezier(.2,.7,.2,1) both; }
 .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite; }
+
+/* ---------- landing: scroll reveal + soft sections ---------- */
+.reveal { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+.reveal-pre { opacity: 0; transform: translateY(22px); }
+.reveal-pre.reveal-in { opacity: 1; transform: none; }
+.pebble { border-radius: 28px; background: color-mix(in srgb, var(--card) 84%, transparent); backdrop-filter: blur(10px);
+  box-shadow: 0 22px 54px -40px color-mix(in srgb, var(--primary) 55%, transparent); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+.pebble:hover { transform: translateY(-4px); box-shadow: 0 28px 60px -34px color-mix(in srgb, var(--primary) 60%, transparent); }
+.orb-xl { width: min(78vw, 360px); height: min(78vw, 360px); }
+.orb-xl .orb-core { inset: 14%; }
+.orb-chip { position:absolute; display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; font-size:14px; font-weight:500;
+  background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(10px); box-shadow: 0 14px 34px -22px color-mix(in srgb, var(--primary) 60%, transparent); animation: floaty 9s ease-in-out infinite; }
