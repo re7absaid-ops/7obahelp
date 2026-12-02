@@ -15,12 +15,17 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 // so Arabic renders correctly in every mail client.
 const enc = new TextEncoder();
 const b64 = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+// One short encoded-word (<= 75 chars) so no mail library or client ever needs to fold the header.
 function encSubject(text: string) {
-  const words: string[] = []; let cur = "";
-  for (const ch of text) { if (enc.encode(cur + ch).length > 42) { words.push(cur); cur = ch; } else cur += ch; }
-  if (cur) words.push(cur);
-  return words.map((w) => `=?UTF-8?B?${b64(enc.encode(w))}?=`).join(" ");
+  if (/^[\x20-\x7e]*$/.test(text)) return text;
+  return `=?UTF-8?B?${b64(enc.encode(text))}?=`;
 }
+const SUBJECTS: Record<string, [string, string]> = {
+  before: ["تذكير بخطوتك", "A reminder for your step"],
+  due: ["حان موعد خطوتك", "Time for your step"],
+  overdue: ["خطوة صغيرة تكفي", "One small step is enough"],
+  repeat: ["تذكير مجددًا", "Your reminder again"],
+};
 const b64Body = (t: string) => (b64(enc.encode(t)).match(/.{1,76}/g) ?? []).join("\r\n");
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
@@ -110,7 +115,7 @@ async function dispatch() {
         attempted++;
         try {
           await smtp.send({
-            from: `7oba <${SMTP_USER}>`, to: userRes.data.user!.email!, subject: encSubject(`${t.head}: ${r.title}`.slice(0, 120)),
+            from: `7oba <${SMTP_USER}>`, to: userRes.data.user!.email!, subject: encSubject(`7oba - ${(SUBJECTS[r.kind] ?? SUBJECTS.repeat)[t.ar ? 0 : 1]}`),
             mimeContent: [
               { mimeType: 'text/plain; charset="utf-8"', content: b64Body(`${t.head}\n${r.title}\n${r.goal_title}\n${APP_URL}/${t.ar ? "ar" : "en"}/app`), transferEncoding: "base64" },
               { mimeType: 'text/html; charset="utf-8"', content: b64Body(emailHtml(r, t)), transferEncoding: "base64" },
