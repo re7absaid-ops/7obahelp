@@ -38,17 +38,17 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
     const { data } = await supabase.auth.getUser();
     if (!data.user) redirect(`/${lang}/login`);
     name = ((data.user.user_metadata?.full_name as string) || "").trim() || null;
-    const res = await supabase
-      .from("goals")
-      .select("id,title,note,status,due_date,steps(id,title,done,position,due_at,remind_before_min)")
-      .order("created_at", { ascending: false });
+    // Independent queries run in parallel: one round trip instead of three
+    const since = new Date(Date.now() - 28 * 86400000).toISOString();
+    const [res, prof, hl] = await Promise.all([
+      supabase.from("goals").select("id,title,note,status,due_date,steps(id,title,done,position,due_at,remind_before_min)").order("created_at", { ascending: false }),
+      supabase.from("profiles").select("timezone").eq("id", data.user.id).maybeSingle(),
+      supabase.from("hobati_logs").select("reason,created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(500),
+    ]);
     if (res.error) loadError = true;
     else goals = (res.data ?? []) as unknown as Goal[];
     // Summary: computed in the database from the user's real steps, in the user's own time zone
-    const prof = await supabase.from("profiles").select("timezone").eq("id", data.user.id).maybeSingle();
     savedTz = (prof.data?.timezone as string | null) ?? null;
-    const since = new Date(Date.now() - 28 * 86400000).toISOString();
-    const hl = await supabase.from("hobati_logs").select("reason,created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(500);
     if (!hl.error) hlogs = (hl.data ?? []) as HobatiLog[];
     const sum = await supabase.rpc("home_summary", { p_tz: savedTz ?? "Asia/Riyadh" });
     if (!sum.error && sum.data) summary = sum.data as Summary;
