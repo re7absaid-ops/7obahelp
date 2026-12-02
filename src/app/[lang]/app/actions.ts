@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { isLang } from "@/lib/i18n";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 
@@ -141,4 +142,17 @@ export async function setTimezone(tz: string) {
   const { data } = await supabase.auth.getUser();
   if (!data.user) return;
   await supabase.from("profiles").update({ timezone: zone }).eq("id", data.user.id);
+}
+
+export async function deleteAccount(fd: FormData) {
+  const lang = String(fd.get("lang") ?? "ar");
+  if (!isLang(lang) || !supabaseConfigured) throw new Error("not available");
+  if (String(fd.get("confirm") ?? "").trim().toUpperCase() !== "DELETE") return;
+  const supabase = createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) throw new Error("unauthenticated");
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) throw error;
+  await supabase.auth.signOut();
+  redirect(`/${lang}?deleted=1`);
 }

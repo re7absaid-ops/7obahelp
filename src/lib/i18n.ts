@@ -107,6 +107,11 @@ export const dict = {
       label: "موعد الانتهاء (اختياري)", week: "أسبوع", month: "شهر", quarter: "3 أشهر", none: "بدون موعد",
       left: "باقي {n} يومًا", leftOne: "باقي يوم واحد", today: "ينتهي اليوم", late: "انتهى الموعد، لا بأس، أعد جدولته", by: "حتى",
     },
+    legal: {
+      privacy: "الخصوصية", terms: "الشروط", updated: "آخر تحديث",
+      deleteTitle: "حذف حسابي وبياناتي", deleteBody: "سيُحذف حسابك وكل أهدافك وخطواتك ورسائلك نهائيًا، ولا يمكن التراجع عن ذلك.",
+      deleteHint: "للتأكيد اكتب DELETE بالأحرف الإنجليزية", deleteBtn: "احذف حسابي نهائيًا",
+    },
     flow: {
       greet: { morning: "صباح الخير", noon: "طاب يومك", evening: "مساء الخير", night: "ليلة هادئة" },
       heroSub: "هذه رحلتك اليوم، خطوة واحدة في كل مرة",
@@ -236,6 +241,11 @@ export const dict = {
     deadline: {
       label: "Target date (optional)", week: "1 week", month: "1 month", quarter: "3 months", none: "No date",
       left: "{n} days left", leftOne: "1 day left", today: "Due today", late: "Date passed, no worries, reschedule it", by: "by",
+    },
+    legal: {
+      privacy: "Privacy", terms: "Terms", updated: "Last updated",
+      deleteTitle: "Delete my account and data", deleteBody: "Your account and all your goals, steps and messages will be permanently deleted. This cannot be undone.",
+      deleteHint: "To confirm, type DELETE", deleteBtn: "Delete my account permanently",
     },
     flow: {
       greet: { morning: "Good morning", noon: "Have a great day", evening: "Good evening", night: "A calm night" },

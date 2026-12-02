@@ -12,6 +12,7 @@ import GoalCard, { type Goal } from "@/components/GoalCard";
 import PushSettings from "@/components/PushSettings";
 import ReminderWatcher, { type DueStep } from "@/components/ReminderWatcher";
 import { addGoal } from "./actions";
+import DeleteAccount from "@/components/DeleteAccount";
 import DeadlinePicker from "@/components/DeadlinePicker";
 import UsernameForm from "@/components/UsernameForm";
 import SummaryCards, { type Summary } from "@/components/SummaryCards";
@@ -121,6 +122,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
             <button className="btn btn-ghost" type="submit">{d.app.signout}</button>
           </form>
         )}
+        {supabaseConfigured && <DeleteAccount lang={lang} />}
         {!supabaseConfigured && <Link className="btn btn-ghost mt-8" href={`/${lang}`}>←</Link>}
       </main>
       <Footer lang={lang} />
