@@ -27,8 +27,8 @@ export default function SummaryCards({ summary, lang }: { summary: Summary; lang
 
   return (
     <section aria-label={S.aria} className="mb-8">
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="soft-card min-w-0 p-6">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="soft-card min-w-0 p-5">
           <h2 className="mb-4 mt-0 text-xl font-bold">{S.todayTitle}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Stat value={n(summary.day.due)} label={S.due} />
@@ -38,7 +38,7 @@ export default function SummaryCards({ summary, lang }: { summary: Summary; lang
           </div>
         </div>
 
-        <div className="soft-card min-w-0 p-6">
+        <div className="soft-card min-w-0 p-5">
           <h2 className="mb-4 mt-0 text-xl font-bold">{S.weekTitle}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Stat value={n(summary.week.total)} label={S.wTotal} />

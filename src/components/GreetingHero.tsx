@@ -21,14 +21,14 @@ export default function GreetingHero({ name, lang, ring, ringIsDay, welcome }: {
   const nf = new Intl.NumberFormat("en-US");
 
   return (
-    <header className="rise mb-8 flex flex-wrap items-center justify-between gap-6">
+    <header className="rise mb-6 flex flex-wrap items-center justify-between gap-6">
       <div className="min-w-0 flex-1">
         <h1 className="m-0 break-words text-4xl font-light leading-tight md:text-6xl">
           {greet}{name ? `${lang === "ar" ? "،" : ","} ` : ""}{name && <span className="font-medium text-primary">{name}</span>}
         </h1>
         <p className="mb-0 mt-2 text-lg text-muted">{F.heroSub}</p>
         {welcome && (
-          <p role="status" className="mb-0 mt-5 inline-block max-w-[34em] rounded-2xl bg-peach px-5 py-3 text-[17px] font-bold" style={{ color: "var(--onpeach)" }}>{welcome}</p>
+          <p role="status" className="mb-0 mt-4 inline-block max-w-[34em] rounded-2xl bg-peach px-5 py-3 text-[17px] font-bold" style={{ color: "var(--onpeach)" }}>{welcome}</p>
         )}
       </div>
       {ring !== null && (

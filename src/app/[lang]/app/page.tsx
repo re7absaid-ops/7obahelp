@@ -65,7 +65,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
   return (
     <>
       <Header lang={lang} />
-      <main className="mx-auto max-w-[1200px] px-6 py-14">
+      <main className="mx-auto max-w-[1200px] px-5 py-8">
         <AppNav lang={lang} active="goals" />
         {supabaseConfigured ? (
           <GreetingHero name={name} lang={lang} ring={ring} ringIsDay={ringIsDay} welcome={welcome} />
@@ -76,7 +76,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
         {supabaseConfigured && <TimezoneSync current={savedTz} />}
         {supabaseConfigured && !loadError && <TodayFocus items={focus} hasGoals={goals.length > 0} lang={lang} />}
         {supabaseConfigured && !loadError && (
-          <Link href={`/${lang}/app/play`} className="soft-card rise group mb-8 flex items-center gap-5 p-5 no-underline transition-transform duration-300 hover:-translate-y-1" style={{ ["--i" as string]: 3, color: "inherit" }}>
+          <Link href={`/${lang}/app/play`} className="soft-card rise group mb-6 flex items-center gap-4 p-5 no-underline transition-transform duration-300 hover:-translate-y-1" style={{ ["--i" as string]: 3, color: "inherit" }}>
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl" style={{ background: "linear-gradient(135deg, var(--acc), var(--sec))" }} aria-hidden="true">🌼</span>
             <span className="min-w-0 flex-1"><b className="block text-lg font-semibold">{d.play.teaser}</b><span className="text-[15px] text-muted">{d.play.teaserSub}</span></span>
             <span className="pill transition-colors group-hover:bg-tint">{d.play.open}</span>
@@ -90,12 +90,12 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
         )}
         {supabaseConfigured && (
           <>
-            <details className="soft-card rise group mb-8" style={{ ["--i" as string]: 3 }} open={goals.length === 0}>
+            <details className="soft-card rise group mb-6" style={{ ["--i" as string]: 3 }} open={goals.length === 0}>
               <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-6 text-lg font-extrabold text-primary">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-tint text-xl transition-transform duration-300 group-open:rotate-45" aria-hidden="true">+</span>
                 {d.flow.newGoal}
               </summary>
-            <form action={addGoal} className="grid gap-3 px-6 pb-6">
+            <form action={addGoal} className="grid gap-3 px-5 pb-5">
               <input type="hidden" name="lang" value={lang} />
               <input name="title" className="field" maxLength={200} placeholder={d.goals.titlePh} aria-label={d.goals.titlePh} required />
               <input name="note" className="field" maxLength={1000} placeholder={d.goals.notePh} aria-label={d.goals.notePh} />
@@ -105,12 +105,12 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
             </details>
             {loadError && <p role="alert" className="mb-6 text-[15px]" style={{ color: "#B3402A" }}>{d.goals.error}</p>}
             {goals.length === 0 && !loadError ? (
-              <section className="soft-card p-8">
+              <section className="soft-card p-6">
                 <h2 className="mb-2 text-2xl font-bold">{d.goals.empty}</h2>
                 <p className="m-0 text-muted">{d.goals.emptySub}</p>
               </section>
             ) : (
-              <div className="grid gap-5 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2">
                 {goals.map((g, i) => <GoalCard key={g.id} goal={g} lang={lang} index={i} />)}
               </div>
             )}

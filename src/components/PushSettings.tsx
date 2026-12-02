@@ -83,12 +83,12 @@ export default function PushSettings({ lang }: { lang: Lang }) {
   }
 
   return (
-    <details className="soft-card rise group mb-8" style={{ ["--i" as string]: 4 }}>
+    <details className="soft-card rise group mb-6" style={{ ["--i" as string]: 4 }}>
       <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-6 text-lg font-bold text-primary">
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-tint text-base" aria-hidden="true">🔔</span>
         {P.title}
       </summary>
-      <div className="grid gap-5 px-6 pb-6">
+      <div className="grid gap-4 px-5 pb-5">
         <p className="m-0 text-[15px] text-muted">{P.lead}</p>
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-tint p-4">
           <div className="min-w-0 flex-1"><b className="block">{P.push}</b><span className="text-sm text-muted">{needsInstall ? P.installFirst : denied ? P.blocked : !supported ? P.unsupported : P.pushHint}</span></div>

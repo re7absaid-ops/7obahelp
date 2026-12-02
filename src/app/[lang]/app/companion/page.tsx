@@ -25,7 +25,7 @@ export default async function CompanionPage({ params }: { params: { lang: string
   return (
     <>
       <Header lang={lang} />
-      <main className="mx-auto max-w-[760px] px-6 py-14">
+      <main className="mx-auto max-w-[760px] px-5 py-8">
         <AppNav lang={lang} active="companion" />
         <h1 className="mb-2 text-4xl font-extrabold">{d.companion.title}</h1>
         <p className="mb-8 text-[17px] text-muted">{d.companion.intro}</p>

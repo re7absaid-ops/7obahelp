@@ -31,7 +31,7 @@ export default function GoalCard({ goal, lang, index = 0 }: { goal: Goal; lang: 
   const dueTone = days === null ? "" : days < 0 ? "border-border text-muted" : days <= 3 ? "border-primary bg-tint text-primary" : "border-border text-muted";
 
   return (
-    <article className="goal-card rise rounded-xl3 border border-border p-6" style={{ ["--i" as string]: index + 3 }}>
+    <article className="goal-card rise rounded-xl3 border border-border p-5" style={{ ["--i" as string]: index + 3 }}>
       {editing ? (
         <form action={async (fd) => { await updateGoal(fd); setEditing(false); }} className="grid gap-3">
           <input type="hidden" name="lang" value={lang} />

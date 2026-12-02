@@ -28,9 +28,9 @@ export default async function PlayPage({ params }: { params: { lang: string } })
   return (
     <>
       <Header lang={lang} />
-      <main className="mx-auto max-w-[900px] px-6 py-14">
+      <main className="mx-auto max-w-[900px] px-5 py-8">
         <AppNav lang={lang} active="play" />
-        <header className="rise mb-8"><h1 className="m-0 text-4xl font-light md:text-5xl">{P.title}</h1><p className="mb-0 mt-2 text-lg text-muted">{P.sub}</p></header>
+        <header className="rise mb-6"><h1 className="m-0 text-4xl font-light md:text-5xl">{P.title}</h1><p className="mb-0 mt-2 text-lg text-muted">{P.sub}</p></header>
         <div className="grid gap-6">
           <Garden done={done} goals={goals} lang={lang} />
           <CalmBubbles lang={lang} />
