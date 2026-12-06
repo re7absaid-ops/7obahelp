@@ -54,7 +54,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
   const handleSpeech = (said: string) => {
     setHeard(said); setMsg("");
     const id = idRef.current;
-    start(async () => {
+    start(async () => { try {
       if (!id) {
         setText(said);
         const r = await draftCheckin(lang, said);
@@ -76,7 +76,10 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
       const list = r.tasks.map(toItem);
       setItems(list); setQuestions(r.questions); setReply(r.reply); itemsRef.current = list;
       say([r.reply, summary(list, r.questions)].filter(Boolean).join(". "), listenOnce);
-    });
+    } catch (e) {
+      console.error("[voice] failed:", e);
+      setMsg(V.fail); say(V.fail, listenOnce);
+    } });
   };
 
   function listenOnce() {
@@ -133,6 +136,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
     <div aria-live="polite">
       {spoken && <p className="m-0 mt-3 rounded-2xl bg-tint p-3 text-[15px]">🗣️ {spoken}</p>}
       {heard && <p className="m-0 mt-2 rounded-2xl bg-tint p-3 text-[15px]">{V.heard}: {heard}</p>}
+      {busy && <p className="m-0 mt-2 text-[15px] text-muted">⏳ {D.thinking}</p>}
     </div>
   ) : null;
 
