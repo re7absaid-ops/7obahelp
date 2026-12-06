@@ -25,6 +25,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
   const [voiceOn, setVoiceOn] = useState(false);
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState("");
+  const [spoken, setSpoken] = useState("");
   const [canVoice, setCanVoice] = useState(true);
   const voiceRef = useRef(false);
   const lis = useRef<Listener | null>(null);
@@ -39,7 +40,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
     return [V.tasks + ": " + parts.join(lang === "ar" ? "؛ " : "; "), ...qs, V.ask].join(". ");
   };
   const stopVoice = useCallback(() => { voiceRef.current = false; setVoiceOn(false); setListening(false); lis.current?.stop(); stopSpeaking(); }, []);
-  const say = (text: string, next?: () => void) => { if (!voiceRef.current || !ttsSupported()) { next?.(); return; } speak(text, lang, next); };
+  const say = (text: string, next?: () => void) => { setSpoken(text); if (!voiceRef.current || !ttsSupported()) { next?.(); return; } speak(text, lang, next); };
 
   const doConfirm = (list: Item[], id: string) => start(async () => {
     setMsg(""); setPastIdx(null);
@@ -128,7 +129,12 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
       🎙️ {voiceOn ? (listening ? V.listening : V.off) : V.talk}
     </button>
   );
-  const Live = voiceOn && heard ? <p className="m-0 mt-3 rounded-2xl bg-tint p-3 text-[15px]" aria-live="polite">{V.heard}: {heard}</p> : null;
+  const Live = voiceOn ? (
+    <div aria-live="polite">
+      {spoken && <p className="m-0 mt-3 rounded-2xl bg-tint p-3 text-[15px]">🗣️ {spoken}</p>}
+      {heard && <p className="m-0 mt-2 rounded-2xl bg-tint p-3 text-[15px]">{V.heard}: {heard}</p>}
+    </div>
+  ) : null;
 
   if (savedN !== null) {
     return (

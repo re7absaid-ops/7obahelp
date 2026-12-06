@@ -42,8 +42,11 @@ export function speak(text: string, lang: "ar" | "en", onEnd?: () => void) {
   if (v) u.voice = v;
   u.rate = 0.95;
   let done = false;
-  const finish = () => { if (!done) { done = true; onEnd?.(); } };
+  // Some browsers never fire onend (no voice for the language, blocked audio): never let the conversation stall
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const finish = () => { if (!done) { done = true; if (timer) clearTimeout(timer); onEnd?.(); } };
   u.onend = finish; u.onerror = finish;
+  timer = setTimeout(finish, Math.min(45000, 3000 + text.length * 110));
   synth.speak(u);
 }
 
