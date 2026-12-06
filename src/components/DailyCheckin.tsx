@@ -6,6 +6,7 @@ import { dict, type Lang } from "@/lib/i18n";
 import type { DraftTask } from "@/lib/daily";
 import { listen, speak, spokenTime, sttSupported, stopSpeaking, ttsSupported, type Listener } from "@/lib/voice";
 
+const withTimeout = <T,>(p: Promise<T>, ms = 40000) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 type Item = { title: string; due_local: string; suggested: string | null; remind: number | null };
 const toItem = (t: DraftTask): Item => ({ title: t.title, due_local: t.due_local ?? "", suggested: t.suggested ? t.suggested_due_local : null, remind: t.remind_before_min });
 
@@ -57,7 +58,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
     start(async () => { try {
       if (!id) {
         setText(said);
-        const r = await draftCheckin(lang, said);
+        const r = await withTimeout(draftCheckin(lang, said));
         if (r.status === "ok") {
           const list = r.tasks.map(toItem);
           setCheckinId(r.checkinId); setItems(list); setQuestions(r.questions); setReply(r.reply); setMsg(r.truncated ? D.tooMany : "");
@@ -70,7 +71,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
         return;
       }
       const cur = itemsRef.current;
-      const r = await refineDraft(lang, id, cur.map((i) => ({ title: i.title, due_local: i.due_local || null, suggested_due_local: null, suggested: false, remind_before_min: i.remind })), said);
+      const r = await withTimeout(refineDraft(lang, id, cur.map((i) => ({ title: i.title, due_local: i.due_local || null, suggested_due_local: null, suggested: false, remind_before_min: i.remind })), said));
       if (r.status !== "ok") { setMsg(V.fail); say(V.fail, listenOnce); return; }
       if (r.intent === "confirm") { doConfirm(cur, id); return; }
       const list = r.tasks.map(toItem);
@@ -107,7 +108,8 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
 
   const draft = () => start(async () => {
     setMsg(""); setPastIdx(null);
-    const r = await draftCheckin(lang, text);
+    let r: Awaited<ReturnType<typeof draftCheckin>>;
+    try { r = await withTimeout(draftCheckin(lang, text)); } catch { setMsg(D.failed); return; }
     if (r.status === "ok") {
       setCheckinId(r.checkinId);
       setItems(r.tasks.map(toItem));

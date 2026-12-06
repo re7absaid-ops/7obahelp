@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { dict, isLang } from "@/lib/i18n";
