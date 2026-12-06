@@ -38,10 +38,12 @@ export async function draftCheckin(lang: string, text: string): Promise<DraftRes
       system: draftSystemPrompt(L, localNowLabel(tz)),
       contents: [{ role: "user", parts: [{ text: reply }] }],
       schema: DRAFT_SCHEMA,
-      maxOutputTokens: 900,
+      maxOutputTokens: 4096,
     });
     draft = parseDraft(raw);
-  } catch {
+    if (!draft) console.error("[draftCheckin] unparsable model output:", raw.slice(0, 300));
+  } catch (e) {
+    console.error("[draftCheckin] model call failed:", e instanceof Error ? e.message : e);
     return { status: "error", reason: "failed" };
   }
   if (!draft) return { status: "error", reason: "failed" };
@@ -55,7 +57,10 @@ export async function draftCheckin(lang: string, text: string): Promise<DraftRes
     ? supabase.from("checkins").update({ ...fields, status: "replied" }).eq("id", asked.id).select("id").single()
     : supabase.from("checkins").insert({ ...fields, kind: "morning", status: "replied" }).select("id").single();
   const { data, error } = await q;
-  if (error || !data) return { status: "error", reason: "failed" };
+  if (error || !data) {
+    console.error("[draftCheckin] save failed:", error?.message);
+    return { status: "error", reason: "failed" };
+  }
   return { status: "ok", checkinId: data.id, tasks: draft.tasks, questions: draft.questions, reply: draft.reply, truncated: draft.truncated };
 }
 

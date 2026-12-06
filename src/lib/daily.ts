@@ -99,7 +99,8 @@ export type Draft = { tasks: DraftTask[]; questions: string[]; reply: string; tr
 
 export function parseDraft(raw: string): Draft | null {
   try {
-    const j = JSON.parse(raw);
+    const a = raw.indexOf("{"), b = raw.lastIndexOf("}");
+    const j = JSON.parse(a >= 0 && b > a ? raw.slice(a, b + 1) : raw);
     if (!Array.isArray(j?.tasks)) return null;
     const all: DraftTask[] = j.tasks
       .filter((t: unknown): t is Record<string, unknown> => typeof t === "object" && t !== null)
