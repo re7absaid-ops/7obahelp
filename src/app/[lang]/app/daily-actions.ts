@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { isLang, type Lang } from "@/lib/i18n";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import { callGemini, geminiConfigured } from "@/lib/gemini";
-import { DRAFT_SCHEMA, HHMM, MAX_TASKS, draftSystemPrompt, localNowLabel, parseDraft, safeTz, todayLocalToUtc, type DraftTask } from "@/lib/daily";
+import { DRAFT_SCHEMA, HHMM, MAX_TASKS, draftSystemPrompt, localNowLabel, localParts, localToUtc, localToday, parseDraft, safeTz, todayLocalToUtc, type DraftTask } from "@/lib/daily";
 
 export type DraftResult =
   | { status: "ok"; checkinId: string; tasks: DraftTask[]; questions: string[]; reply: string; truncated: boolean }
@@ -109,4 +109,45 @@ export async function saveCheckinSettings(fd: FormData) {
     enabled: fd.get("enabled") === "on", updated_at: new Date().toISOString(),
   });
   if (error) throw error;
+}
+
+export type Decision = { id: string; action: "keep" | "done" | "tomorrow" | "time" | "drop"; time?: string };
+export type ReviewResult = { status: "ok"; moved: number; done: number; dropped: number } | { status: "error" };
+
+// The person decides what happens to every unfinished task. Nothing moves or disappears without their choice.
+export async function applyReview(lang: string, decisions: Decision[]): Promise<ReviewResult> {
+  const { supabase, lang: L, tz } = await session(lang);
+  if (!Array.isArray(decisions) || decisions.length > 50) return { status: "error" };
+  const ids = decisions.map((d) => String(d?.id ?? "")).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+  if (ids.length === 0) return { status: "error" };
+  const { data: steps } = await supabase.from("steps").select("id,due_at,done").in("id", ids);
+  const byId = new Map((steps ?? []).map((s) => [s.id as string, s as { id: string; due_at: string | null; done: boolean }]));
+  const now = Date.now();
+  const t = localToday(tz, now);
+  let moved = 0, done = 0, dropped = 0;
+  for (const d of decisions) {
+    const s = byId.get(String(d.id));
+    if (!s || s.done) continue;
+    if (d.action === "done") {
+      if ((await supabase.from("steps").update({ done: true }).eq("id", s.id)).error) return { status: "error" };
+      done++;
+    } else if (d.action === "drop") {
+      if ((await supabase.from("steps").delete().eq("id", s.id)).error) return { status: "error" };
+      dropped++;
+    } else if (d.action === "tomorrow" && s.due_at) {
+      const p = localParts(new Date(s.due_at).getTime(), tz);
+      const due = new Date(localToUtc(t.y, t.m, t.d + 1, p.hh, p.mm, tz)).toISOString();
+      if ((await supabase.from("steps").update({ due_at: due, snoozed_until: null }).eq("id", s.id)).error) return { status: "error" };
+      moved++;
+    } else if (d.action === "time" && typeof d.time === "string" && HHMM.test(d.time)) {
+      const [hh, mm] = d.time.split(":").map(Number);
+      let at = localToUtc(t.y, t.m, t.d, hh, mm, tz);
+      if (at <= now) at = localToUtc(t.y, t.m, t.d + 1, hh, mm, tz); // already passed today: tomorrow at that time
+      if ((await supabase.from("steps").update({ due_at: new Date(at).toISOString(), snoozed_until: null }).eq("id", s.id)).error) return { status: "error" };
+      moved++;
+    }
+  }
+  await supabase.from("checkins").update({ status: "confirmed", replied_at: new Date().toISOString() }).eq("kind", "evening").eq("status", "sent");
+  revalidatePath(`/${L}/app`); revalidatePath(`/${L}/app/today`);
+  return { status: "ok", moved, done, dropped };
 }

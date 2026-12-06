@@ -20,13 +20,31 @@ export function localToday(tz: string, now = Date.now()) {
   return { y, m, d };
 }
 
+/** A wall-clock time in a zone -> UTC ms. Day overflow (d+1) is handled by Date.UTC. */
+export function localToUtc(y: number, m: number, d: number, hh: number, mm: number, tz: string) {
+  const guess = Date.UTC(y, m - 1, d, hh, mm);
+  const first = guess - offsetMs(guess, tz);
+  return guess - offsetMs(first, tz);
+}
+
 /** "HH:mm" on today's date in the user's zone -> UTC ISO string. Computed here, never by the model. */
 export function todayLocalToUtc(hhmm: string, tz: string, now = Date.now()) {
   const { y, m, d } = localToday(tz, now);
   const [hh, mm] = hhmm.split(":").map(Number);
-  const guess = Date.UTC(y, m - 1, d, hh, mm);
-  const first = guess - offsetMs(guess, tz);
-  return new Date(guess - offsetMs(first, tz)).toISOString();
+  return new Date(localToUtc(y, m, d, hh, mm, tz)).toISOString();
+}
+
+export function localParts(ms: number, tz: string) {
+  const f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const p: Record<string, number> = {};
+  for (const x of f.formatToParts(new Date(ms))) if (x.type !== "literal") p[x.type] = Number(x.value);
+  return { y: p.year, m: p.month, d: p.day, hh: p.hour, mm: p.minute };
+}
+
+/** [start, end) of the user's current local day, as UTC ISO strings. */
+export function localDayRange(tz: string, now = Date.now()) {
+  const { y, m, d } = localToday(tz, now);
+  return { start: new Date(localToUtc(y, m, d, 0, 0, tz)).toISOString(), end: new Date(localToUtc(y, m, d + 1, 0, 0, tz)).toISOString() };
 }
 
 export function localNowLabel(tz: string, now = Date.now()) {

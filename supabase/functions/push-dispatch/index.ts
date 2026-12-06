@@ -84,8 +84,10 @@ async function dispatch() {
       const ar = c.lang !== "en";
       const { data: subs } = await sb.from("push_subscriptions").select("id,endpoint,p256dh,auth_key").eq("user_id", c.user_id);
       const payload = JSON.stringify({
-        title: ar ? "صباح الخير، ما الذي تحتاج إنجازه اليوم؟" : "Good morning, what do you need to get done today?",
-        body: ar ? "اكتب خطتك بحرية وأنا أرتبها لك" : "Write freely and I'll organize it for you",
+        title: c.kind === "evening" ? (ar ? "مساء الخير، لنراجع يومك بهدوء" : "Good evening, let's review your day gently")
+          : (ar ? "صباح الخير، ما الذي تحتاج إنجازه اليوم؟" : "Good morning, what do you need to get done today?"),
+        body: c.kind === "evening" ? (ar ? "ما أنجزته يُحسب، وما بقي نرتّبه معًا" : "What you did counts, and we'll sort out the rest together")
+          : (ar ? "اكتب خطتك بحرية وأنا أرتبها لك" : "Write freely and I'll organize it for you"),
         url: `/${ar ? "ar" : "en"}/app/today`, tag: `checkin:${c.id}`,
       });
       for (const sub of subs ?? []) {
