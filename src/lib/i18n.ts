@@ -146,7 +146,8 @@ export const dict = {
       empty: "لم أجد مهام واضحة. جرّب أن تكتب ما تنوي فعله اليوم في جملة أو جملتين", tooMany: "أخذت أول 8 مهام فقط. أيها الأهم اليوم؟ يمكنك حذف الباقي أو تعديل القائمة",
       noKey: "الرفيق غير مفعّل بعد", rate: "وصلت للحد الأقصى هذه الساعة", failed: "تعذّر تجهيز المسودة، حاول مجددًا", input: "اكتب جملة واحدة على الأقل",
       settings: "إعدادات المتابعة", morning: "بداية اليوم", evening: "نهاية اليوم", before: "التذكير قبل الموعد", min: "دقيقة", enabled: "تفعيل المتابعة اليومية",
-      save: "حفظ الإعدادات", saved2: "تم الحفظ", soon: "السؤال التلقائي في هذه الأوقات سيُفعَّل في المرحلة التالية. حاليًا يمكنك بدء يومك بنفسك من هنا",
+      save: "حفظ الإعدادات", saved2: "تم الحفظ", soon: "يصلك سؤال بداية اليوم بالإشعار في الوقت الذي تحدده، بشرط تفعيل الإشعارات. المراجعة المسائية ستُفعَّل لاحقًا",
+      asked: "سؤال اليوم بانتظارك: ما الذي تحتاج إنجازه؟",
       hint: "تذكيرات المهام ذات المواعيد تصل بالإشعار والبريد كبقية خطواتك",
     },
     flow: {
@@ -318,7 +319,8 @@ export const dict = {
       empty: "I couldn't find clear tasks. Try writing what you plan to do today in a sentence or two", tooMany: "I kept only the first 8 tasks. Which matter most today? You can remove the rest or edit the list",
       noKey: "The companion is not enabled yet", rate: "You reached the limit for this hour", failed: "Couldn't prepare the draft, try again", input: "Write at least one sentence",
       settings: "Check-in settings", morning: "Start of day", evening: "End of day", before: "Remind before the time", min: "min", enabled: "Turn on daily check-ins",
-      save: "Save settings", saved2: "Saved", soon: "The automatic question at these times arrives in the next phase. For now you can start your day yourself from here",
+      save: "Save settings", saved2: "Saved", soon: "You get the start-of-day question as a notification at the time you set, if notifications are on. The evening review comes later",
+      asked: "Today's question is waiting: what do you need to get done?",
       hint: "Reminders for timed tasks arrive by notification and email like your other steps",
     },
     flow: {

@@ -47,9 +47,14 @@ export async function draftCheckin(lang: string, text: string): Promise<DraftRes
   if (!draft) return { status: "error", reason: "failed" };
   if (draft.tasks.length === 0) return { status: "empty", reply: draft.reply || draft.questions[0] || "" };
 
-  const { data, error } = await supabase.from("checkins")
-    .insert({ kind: "morning", status: "replied", user_reply: reply, drafted_tasks: draft.tasks, replied_at: new Date().toISOString() })
-    .select("id").single();
+  // If the scheduled question was sent, this reply answers it; otherwise it is a manual start
+  const fields = { user_reply: reply, drafted_tasks: draft.tasks, replied_at: new Date().toISOString() };
+  const { data: asked } = await supabase.from("checkins").select("id").eq("status", "sent").eq("kind", "morning")
+    .gte("sent_at", new Date(Date.now() - 24 * 3600000).toISOString()).order("sent_at", { ascending: false }).limit(1).maybeSingle();
+  const q = asked
+    ? supabase.from("checkins").update({ ...fields, status: "replied" }).eq("id", asked.id).select("id").single()
+    : supabase.from("checkins").insert({ ...fields, kind: "morning", status: "replied" }).select("id").single();
+  const { data, error } = await q;
   if (error || !data) return { status: "error", reason: "failed" };
   return { status: "ok", checkinId: data.id, tasks: draft.tasks, questions: draft.questions, reply: draft.reply, truncated: draft.truncated };
 }

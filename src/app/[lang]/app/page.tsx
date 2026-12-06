@@ -33,6 +33,7 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
   let summary: Summary | null = null;
   let savedTz: string | null = null;
   let hlogs: HobatiLog[] = [];
+  let asked = false;
   if (supabaseConfigured) {
     const supabase = createClient();
     const { data } = await supabase.auth.getUser();
@@ -40,11 +41,13 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
     name = ((data.user.user_metadata?.full_name as string) || "").trim() || null;
     // Independent queries run in parallel: one round trip instead of three
     const since = new Date(Date.now() - 28 * 86400000).toISOString();
-    const [res, prof, hl] = await Promise.all([
+    const [res, prof, hl, ask] = await Promise.all([
       supabase.from("goals").select("id,title,note,status,due_date,steps(id,title,done,position,due_at,remind_before_min)").order("created_at", { ascending: false }),
       supabase.from("profiles").select("timezone").eq("id", data.user.id).maybeSingle(),
       supabase.from("hobati_logs").select("reason,created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(500),
+      supabase.from("checkins").select("id", { count: "exact", head: true }).eq("status", "sent").gte("sent_at", new Date(Date.now() - 24 * 3600000).toISOString()),
     ]);
+    asked = (ask.count ?? 0) > 0;
     if (res.error) loadError = true;
     else goals = (res.data ?? []) as unknown as Goal[];
     // Summary: computed in the database from the user's real steps, in the user's own time zone
@@ -77,6 +80,11 @@ export default async function AppHome({ params }: { params: { lang: string } }) 
           <GreetingHero name={name} lang={lang} ring={ring} ringIsDay={ringIsDay} welcome={welcome} />
         ) : (
           <h1 className="mb-6 text-4xl font-extrabold">{d.app.title}</h1>
+        )}
+        {asked && (
+          <Link href={`/${lang}/app/today`} className="soft-card rise mb-5 flex min-h-[56px] items-center gap-3 px-5 py-3 text-[16px] font-medium no-underline">
+            <span aria-hidden="true">🌅</span><span className="flex-1">{d.daily.asked}</span><span className="text-primary" aria-hidden="true">{lang === "ar" ? "←" : "→"}</span>
+          </Link>
         )}
         {supabaseConfigured && !name && <UsernameForm lang={lang} />}
         {supabaseConfigured && <TimezoneSync current={savedTz} />}

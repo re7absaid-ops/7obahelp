@@ -74,6 +74,27 @@ async function dispatch() {
   const v = await ensureVapid();
   const jwk = JSON.parse(v.private_jwk);
   webpush.setVapidDetails(v.subject, v.public, jwk.d);
+  // Daily check-in question: enqueue what is due in each user's own time zone, then push it
+  let asked = 0;
+  try {
+    const now = new Date().toISOString();
+    await sb.rpc("checkin_enqueue", { p_now: now });
+    const cc = await sb.rpc("checkin_claim", { p_now: now, p_limit: 40 });
+    for (const c of (cc.data ?? []) as { id: string; user_id: string; kind: string; lang: string | null }[]) {
+      const ar = c.lang !== "en";
+      const { data: subs } = await sb.from("push_subscriptions").select("id,endpoint,p256dh,auth_key").eq("user_id", c.user_id);
+      const payload = JSON.stringify({
+        title: ar ? "صباح الخير، ما الذي تحتاج إنجازه اليوم؟" : "Good morning, what do you need to get done today?",
+        body: ar ? "اكتب خطتك بحرية وأنا أرتبها لك" : "Write freely and I'll organize it for you",
+        url: `/${ar ? "ar" : "en"}/app/today`, tag: `checkin:${c.id}`,
+      });
+      for (const sub of subs ?? []) {
+        try { await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } }, payload, { TTL: 3600, urgency: "normal" }); }
+        catch (e) { const code = (e as { statusCode?: number }).statusCode; if (code === 404 || code === 410) await sb.from("push_subscriptions").delete().eq("id", sub.id); }
+      }
+      asked++;
+    }
+  } catch (e) { console.error("checkin failed:", (e as Error).message); }
   const claimed = await sb.rpc("push_claim", { p_now: new Date().toISOString(), p_limit: 40 });
   if (claimed.error) return { error: claimed.error.message };
   const rows = (claimed.data ?? []) as Row[];
@@ -126,7 +147,7 @@ async function dispatch() {
       if (delivered > 0) sent++; else failed++;
     }
   } finally { try { await smtp?.close(); } catch { /* ignore */ } }
-  return { claimed: rows.length, sent, failed, email: !!smtp };
+  return { claimed: rows.length, sent, failed, asked, email: !!smtp };
 }
 
 Deno.serve(async (req) => {
