@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useState, useTransition } from "react";
-import { confirmCheckin, draftCheckin } from "@/app/[lang]/app/daily-actions";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { confirmCheckin, draftCheckin, refineDraft } from "@/app/[lang]/app/daily-actions";
 import { dict, type Lang } from "@/lib/i18n";
 import type { DraftTask } from "@/lib/daily";
+import { listen, speak, spokenTime, sttSupported, stopSpeaking, ttsSupported, type Listener } from "@/lib/voice";
 
-type Item = { title: string; due_local: string; suggested: string | null };
+type Item = { title: string; due_local: string; suggested: string | null; remind: number | null };
+const toItem = (t: DraftTask): Item => ({ title: t.title, due_local: t.due_local ?? "", suggested: t.suggested ? t.suggested_due_local : null, remind: t.remind_before_min });
 
 export default function DailyCheckin({ lang }: { lang: Lang }) {
   const D = dict[lang].daily;
@@ -19,12 +21,92 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
   const [pastIdx, setPastIdx] = useState<number | null>(null);
   const [savedN, setSavedN] = useState<number | null>(null);
 
+  const V = D.voice;
+  const [voiceOn, setVoiceOn] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState("");
+  const [canVoice, setCanVoice] = useState(true);
+  const voiceRef = useRef(false);
+  const lis = useRef<Listener | null>(null);
+  const idRef = useRef<string | null>(null);
+  const itemsRef = useRef<Item[]>([]);
+  useEffect(() => { setCanVoice(sttSupported()); return () => { voiceRef.current = false; lis.current?.stop(); stopSpeaking(); }; }, []);
+  useEffect(() => { idRef.current = checkinId; itemsRef.current = items; }, [checkinId, items]);
+
+  const num = (n: number) => new Intl.NumberFormat("en-US").format(n);
+  const summary = (list: Item[], qs: string[]) => {
+    const parts = list.map((t) => `${t.title}${t.due_local ? `، ${V.at} ${spokenTime(t.due_local, lang)}` : `، ${V.noTime}`}${t.remind ? `، ${V.remind.replace("{n}", num(t.remind))}` : ""}`);
+    return [V.tasks + ": " + parts.join(lang === "ar" ? "؛ " : "; "), ...qs, V.ask].join(". ");
+  };
+  const stopVoice = useCallback(() => { voiceRef.current = false; setVoiceOn(false); setListening(false); lis.current?.stop(); stopSpeaking(); }, []);
+  const say = (text: string, next?: () => void) => { if (!voiceRef.current || !ttsSupported()) { next?.(); return; } speak(text, lang, next); };
+
+  const doConfirm = (list: Item[], id: string) => start(async () => {
+    setMsg(""); setPastIdx(null);
+    const r = await confirmCheckin(lang, id, list.map((i) => ({ title: i.title, due_local: i.due_local || null, remind_before_min: i.remind })));
+    if (r.status === "ok") { setSavedN(r.count); say(V.saved.replace("{n}", num(r.count))); stopVoiceSoon(); }
+    else if (r.status === "past") { setPastIdx(r.index); setMsg(D.past); say(V.past, listenOnce); }
+    else { setMsg(D.failed); stopVoice(); }
+  });
+  const stopVoiceSoon = () => { voiceRef.current = false; setVoiceOn(false); setListening(false); };
+
+  const handleSpeech = (said: string) => {
+    setHeard(said); setMsg("");
+    const id = idRef.current;
+    start(async () => {
+      if (!id) {
+        setText(said);
+        const r = await draftCheckin(lang, said);
+        if (r.status === "ok") {
+          const list = r.tasks.map(toItem);
+          setCheckinId(r.checkinId); setItems(list); setQuestions(r.questions); setReply(r.reply); setMsg(r.truncated ? D.tooMany : "");
+          idRef.current = r.checkinId; itemsRef.current = list;
+          say(summary(list, r.questions), listenOnce);
+        } else {
+          const m = r.status === "empty" ? (r.reply || D.empty) : D[r.reason];
+          setMsg(m); say(m, listenOnce);
+        }
+        return;
+      }
+      const cur = itemsRef.current;
+      const r = await refineDraft(lang, id, cur.map((i) => ({ title: i.title, due_local: i.due_local || null, suggested_due_local: null, suggested: false, remind_before_min: i.remind })), said);
+      if (r.status !== "ok") { setMsg(V.fail); say(V.fail, listenOnce); return; }
+      if (r.intent === "confirm") { doConfirm(cur, id); return; }
+      const list = r.tasks.map(toItem);
+      setItems(list); setQuestions(r.questions); setReply(r.reply); itemsRef.current = list;
+      say([r.reply, summary(list, r.questions)].filter(Boolean).join(". "), listenOnce);
+    });
+  };
+
+  function listenOnce() {
+    if (!voiceRef.current) return;
+    setListening(true); setHeard("");
+    lis.current = listen(lang, {
+      onInterim: setHeard,
+      onFinal: (t) => { setListening(false); handleSpeech(t); },
+      onError: (c) => {
+        setListening(false);
+        if (c === "not-allowed" || c === "service-not-allowed") { setMsg(V.denied); stopVoice(); }
+        else if (c === "no-speech" || c === "aborted") { if (c === "no-speech") { setMsg(V.nospeech); stopVoice(); } }
+        else { setMsg(V.fail); stopVoice(); }
+      },
+      onEnd: () => setListening(false),
+    });
+  }
+
+  const toggleVoice = () => {
+    if (voiceOn) { stopVoice(); return; }
+    if (!sttSupported()) { setMsg(V.unsupported); return; }
+    voiceRef.current = true; setVoiceOn(true); setMsg("");
+    if (idRef.current) listenOnce(); else say(V.intro, listenOnce);
+  };
+
   const draft = () => start(async () => {
     setMsg(""); setPastIdx(null);
     const r = await draftCheckin(lang, text);
     if (r.status === "ok") {
       setCheckinId(r.checkinId);
-      setItems(r.tasks.map((t: DraftTask) => ({ title: t.title, due_local: t.due_local ?? "", suggested: t.suggested ? t.suggested_due_local : null })));
+      setItems(r.tasks.map(toItem));
       setQuestions(r.questions); setReply(r.reply); setMsg(r.truncated ? D.tooMany : "");
     } else if (r.status === "empty") setMsg(r.reply || D.empty);
     else setMsg(D[r.reason]);
@@ -33,13 +115,20 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
   const confirm = () => start(async () => {
     if (!checkinId) return;
     setMsg(""); setPastIdx(null);
-    const r = await confirmCheckin(lang, checkinId, items.map((i) => ({ title: i.title, due_local: i.due_local || null })));
+    const r = await confirmCheckin(lang, checkinId, items.map((i) => ({ title: i.title, due_local: i.due_local || null, remind_before_min: i.remind })));
     if (r.status === "ok") setSavedN(r.count);
     else if (r.status === "past") { setPastIdx(r.index); setMsg(D.past); }
     else setMsg(D.failed);
   });
 
-  const reset = () => { setText(""); setCheckinId(null); setItems([]); setQuestions([]); setReply(""); setMsg(""); setPastIdx(null); setSavedN(null); };
+  const reset = () => { stopVoice(); setText(""); setCheckinId(null); setItems([]); setQuestions([]); setReply(""); setMsg(""); setPastIdx(null); setSavedN(null); };
+
+  const MicBtn = (
+    <button type="button" className={voiceOn ? "btn btn-primary" : "btn btn-ghost"} onClick={toggleVoice} aria-pressed={voiceOn} disabled={busy && !voiceOn}>
+      🎙️ {voiceOn ? (listening ? V.listening : V.off) : V.talk}
+    </button>
+  );
+  const Live = voiceOn && heard ? <p className="m-0 mt-3 rounded-2xl bg-tint p-3 text-[15px]" aria-live="polite">{V.heard}: {heard}</p> : null;
 
   if (savedN !== null) {
     return (
@@ -75,15 +164,18 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
                   </button>
                 )}
                 {!it.due_local && !it.suggested && <span className="text-sm text-muted">{D.noTime}</span>}
+                {it.remind !== null && it.due_local && <span className="text-sm text-muted">🔔 {V.remind.replace("{n}", num(it.remind))}</span>}
                 <button type="button" className="pill" onClick={() => setItems((a) => a.filter((_, j) => j !== i))}>{D.remove}</button>
               </div>
             </li>
           ))}
         </ul>
+        {Live}
         {msg && <p className="m-0 mt-3 text-[15px] text-primary" role="alert">{msg}</p>}
         <div className="mt-4 flex flex-wrap gap-3">
+          {canVoice && MicBtn}
           <button className="btn btn-primary" type="button" onClick={confirm} disabled={busy || items.filter((i) => i.title.trim()).length === 0}>{busy ? D.saving : D.confirm}</button>
-          <button className="btn btn-ghost" type="button" onClick={() => { setCheckinId(null); setMsg(""); }} disabled={busy}>{D.edit}</button>
+          <button className="btn btn-ghost" type="button" onClick={() => { stopVoice(); setCheckinId(null); setMsg(""); }} disabled={busy}>{D.edit}</button>
         </div>
       </div>
     );
@@ -92,8 +184,10 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
   return (
     <div className="soft-card rise p-5">
       <textarea className="field w-full" rows={4} maxLength={1500} value={text} onChange={(e) => setText(e.target.value)} placeholder={D.ph} aria-label={D.title} style={{ minHeight: 120 }} />
+      {Live}
       {msg && <p className="m-0 mt-3 text-[15px] text-primary" role="alert">{msg}</p>}
-      <div className="mt-3"><button className="btn btn-primary" type="button" onClick={draft} disabled={busy || text.trim().length < 2}>{busy ? D.thinking : D.start}</button></div>
+      {!canVoice && <p className="m-0 mt-3 text-sm text-muted">{V.unsupported}</p>}
+      <div className="mt-3 flex flex-wrap gap-3">{canVoice && MicBtn}<button className="btn btn-primary" type="button" onClick={draft} disabled={busy || text.trim().length < 2}>{busy ? D.thinking : D.start}</button></div>
     </div>
   );
 }

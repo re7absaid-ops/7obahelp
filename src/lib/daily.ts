@@ -65,6 +65,7 @@ export const DRAFT_SCHEMA = {
           due_local: { type: "STRING", nullable: true },
           suggested_due_local: { type: "STRING", nullable: true },
           suggested: { type: "BOOLEAN" },
+          remind_before_min: { type: "INTEGER", nullable: true },
         },
         required: ["title"],
       },
@@ -94,8 +95,32 @@ export function draftSystemPrompt(lang: "ar" | "en", nowLabel: string) {
   ].join("\n");
 }
 
-export type DraftTask = { title: string; due_local: string | null; suggested_due_local: string | null; suggested: boolean };
-export type Draft = { tasks: DraftTask[]; questions: string[]; reply: string; truncated: boolean };
+export const REMIND_OPTIONS = [0, 5, 10, 15, 30, 60];
+const snapRemind = (v: unknown): number | null => {
+  if (typeof v !== "number" || !Number.isFinite(v) || v < 0) return null;
+  return REMIND_OPTIONS.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+};
+
+export type DraftTask = { title: string; due_local: string | null; suggested_due_local: string | null; suggested: boolean; remind_before_min: number | null };
+export type Draft = { tasks: DraftTask[]; questions: string[]; reply: string; truncated: boolean; intent: "edit" | "confirm" };
+
+export const REFINE_SCHEMA = {
+  ...DRAFT_SCHEMA,
+  properties: { ...DRAFT_SCHEMA.properties, intent: { type: "STRING", enum: ["edit", "confirm"] } },
+  required: ["tasks", "questions", "reply", "intent"],
+};
+
+export function refineSystemPrompt(lang: "ar" | "en", nowLabel: string, current: DraftTask[]) {
+  return [
+    draftSystemPrompt(lang, nowLabel),
+    "VOICE CONVERSATION MODE: the person is speaking. Below is the CURRENT draft as JSON. Their new sentence either edits it (add, remove, rename a task, set or change a time, set a reminder lead time) or approves it.",
+    "- Return the FULL updated task list in tasks (keep unchanged tasks as they are).",
+    "- remind_before_min: only when the person asks to be reminded a specific number of minutes before (for example half an hour before = 30); otherwise null.",
+    "- intent = confirm ONLY if the person clearly approves saving the draft (for example: yes, approve, confirm, save, نعم، اعتمد، أكّد، تمام احفظ). Otherwise intent = edit. Never confirm because of a question or silence.",
+    "- reply: one very short spoken sentence acknowledging the change. Speech-friendly: no symbols, no lists.",
+    "CURRENT_DRAFT: " + JSON.stringify(current.map((t) => ({ title: t.title, due_local: t.due_local, remind_before_min: t.remind_before_min }))),
+  ].join("\n");
+}
 
 export function parseDraft(raw: string): Draft | null {
   try {
@@ -108,14 +133,14 @@ export function parseDraft(raw: string): Draft | null {
         const title = typeof t.title === "string" ? t.title.trim().slice(0, 200) : "";
         const due = typeof t.due_local === "string" && HHMM.test(t.due_local.trim()) ? t.due_local.trim() : null;
         const sug = typeof t.suggested_due_local === "string" && HHMM.test(t.suggested_due_local.trim()) ? t.suggested_due_local.trim() : null;
-        return { title, due_local: due, suggested_due_local: due ? null : sug, suggested: !due && !!sug };
+        return { title, due_local: due, suggested_due_local: due ? null : sug, suggested: !due && !!sug, remind_before_min: snapRemind(t.remind_before_min) };
       })
       .filter((t: DraftTask) => t.title);
     const questions: string[] = Array.isArray(j.questions)
       ? j.questions.filter((q: unknown): q is string => typeof q === "string").map((q: string) => q.trim().slice(0, 200)).filter(Boolean).slice(0, 2)
       : [];
     const reply = typeof j.reply === "string" ? j.reply.trim().slice(0, 300) : "";
-    return { tasks: all.slice(0, MAX_TASKS), questions, reply, truncated: all.length > MAX_TASKS };
+    return { tasks: all.slice(0, MAX_TASKS), questions, reply, truncated: all.length > MAX_TASKS, intent: j.intent === "confirm" ? "confirm" : "edit" };
   } catch {
     return null;
   }

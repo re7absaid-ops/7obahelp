@@ -148,6 +148,11 @@ export const dict = {
       settings: "إعدادات المتابعة", morning: "بداية اليوم", evening: "نهاية اليوم", before: "التذكير قبل الموعد", min: "دقيقة", enabled: "تفعيل أسئلة المتابعة اليومية",
       save: "حفظ الإعدادات", saved2: "تم الحفظ", soon: "يصلك سؤال بداية اليوم بالإشعار في الوقت الذي تحدده، بشرط تفعيل الإشعارات. وفي «نهاية اليوم» يصلك سؤال لمراجعة يومك",
       asked: "سؤال اليوم بانتظارك: ما الذي تحتاج إنجازه؟",
+      voice: {
+        mic: "تحدّث", stop: "إيقاف", listening: "أستمع إليك", talk: "تحدّث مع الرفيق", off: "إيقاف الصوت", unsupported: "متصفحك لا يدعم الإدخال الصوتي. جرّب Chrome أو Safari الحديث، أو اكتب مهامك",
+        denied: "لم يُسمح بالميكروفون. فعّله من إعدادات المتصفح للموقع", nospeech: "لم أسمع شيئًا، اضغط وتحدّث مرة أخرى", heard: "سمعتك",
+        intro: "تحدّث بما تنوي فعله اليوم، وبمواعيده إن أردت", tasks: "مهامك", at: "الساعة", noTime: "بلا موعد", remind: "تذكير قبلها بـ {n} دقيقة", ask: "هل أعتمدها؟ قل نعم، أو قل ما تريد تعديله", past: "هذا الموعد مضى. قل موعدًا لاحقًا لهذه المهمة", saved: "تم اعتماد {n} من المهام", fail: "تعذّر تنفيذ ما قلته، حاول مرة أخرى",
+      },
       review: {
         title: "مراجعة اليوم", intro: "ما أنجزته يُحسب. وما بقي نرتّبه معًا بلا أي لوم، والقرار لك", summary: "أنجزت {d} من {t} اليوم", none: "لا توجد مهام لهذا اليوم بعد",
         keep: "أبقها", done: "أنجزتها", tomorrow: "غدًا", time: "موعد آخر", drop: "أسقطها", apply: "طبّق قراراتي", applying: "يطبّق", ok: "تم. نقلنا {m}، وأنجزت {d}، وأسقطت {x}",
@@ -326,6 +331,11 @@ export const dict = {
       settings: "Check-in settings", morning: "Start of day", evening: "End of day", before: "Remind before the time", min: "min", enabled: "Turn on daily check-in questions",
       save: "Save settings", saved2: "Saved", soon: "You get the start-of-day question as a notification at the time you set, if notifications are on. At the end of day you get a question to review your day",
       asked: "Today's question is waiting: what do you need to get done?",
+      voice: {
+        mic: "Speak", stop: "Stop", listening: "Listening", talk: "Talk to the companion", off: "Mute voice", unsupported: "Your browser does not support voice input. Try a recent Chrome or Safari, or type your tasks",
+        denied: "Microphone access was blocked. Allow it for this site in your browser settings", nospeech: "I did not hear anything, tap and speak again", heard: "I heard you",
+        intro: "Say what you plan to do today, with times if you like", tasks: "Your tasks", at: "at", noTime: "no time", remind: "reminder {n} minutes before", ask: "Shall I approve them? Say yes, or tell me what to change", past: "That time has passed. Say a later time for this task", saved: "{n} tasks approved", fail: "I could not process that, please try again",
+      },
       review: {
         title: "Review your day", intro: "What you did counts. What's left we'll sort out together, with no blame, and the decision is yours", summary: "You finished {d} of {t} today", none: "No tasks for today yet",
         keep: "Keep it", done: "I did it", tomorrow: "Tomorrow", time: "Another time", drop: "Drop it", apply: "Apply my choices", applying: "Applying", ok: "Done. Moved {m}, finished {d}, dropped {x}",
