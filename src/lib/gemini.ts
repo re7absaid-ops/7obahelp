@@ -18,7 +18,7 @@ export async function callGemini(opts: {
   let lastErr = "gemini_unknown";
   for (const model of models) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 50000);
+    const timer = setTimeout(() => ctrl.abort(), 18000);
     try {
       const body = (thinking: boolean) => JSON.stringify({
         systemInstruction: { parts: [{ text: opts.system }] },
@@ -48,6 +48,10 @@ export async function callGemini(opts: {
       const text = parts.map((p) => p.text ?? "").join("").trim();
       if (!text) throw new Error("empty");
       return text;
+    } catch (e) {
+      // A timeout or network drop on one model should fall through to the next one
+      if ((e as Error)?.name === "AbortError") { lastErr = `gemini_timeout [${model}]`; continue; }
+      throw e;
     } finally {
       clearTimeout(timer);
     }

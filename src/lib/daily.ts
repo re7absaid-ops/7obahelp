@@ -65,7 +65,6 @@ export const DRAFT_SCHEMA = {
           due_local: { type: "STRING", nullable: true },
           suggested_due_local: { type: "STRING", nullable: true },
           suggested: { type: "BOOLEAN" },
-          remind_before_min: { type: "INTEGER", nullable: true },
         },
         required: ["title"],
       },
@@ -104,9 +103,15 @@ const snapRemind = (v: unknown): number | null => {
 export type DraftTask = { title: string; due_local: string | null; suggested_due_local: string | null; suggested: boolean; remind_before_min: number | null };
 export type Draft = { tasks: DraftTask[]; questions: string[]; reply: string; truncated: boolean; intent: "edit" | "confirm" };
 
+const REFINE_ITEM = {
+  type: "OBJECT",
+  properties: { ...DRAFT_SCHEMA.properties.tasks.items.properties, remind_before_min: { type: "INTEGER", nullable: true } },
+  required: ["title"],
+};
 export const REFINE_SCHEMA = {
   ...DRAFT_SCHEMA,
-  properties: { ...DRAFT_SCHEMA.properties, intent: { type: "STRING", enum: ["edit", "confirm"] } },
+  properties: {
+    questions: DRAFT_SCHEMA.properties.questions, reply: DRAFT_SCHEMA.properties.reply, tasks: { type: "ARRAY", items: REFINE_ITEM }, intent: { type: "STRING", enum: ["edit", "confirm"] } },
   required: ["tasks", "questions", "reply", "intent"],
 };
 

@@ -65,7 +65,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
           idRef.current = r.checkinId; itemsRef.current = list;
           say(summary(list, r.questions), listenOnce);
         } else {
-          const m = r.status === "empty" ? (r.reply || D.empty) : D[r.reason];
+          const m = r.status === "empty" ? (r.reply || D.empty) : D[r.reason] + (r.detail ? ` (${r.detail})` : "");
           setMsg(m); say(m, listenOnce);
         }
         return;
@@ -115,7 +115,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
       setItems(r.tasks.map(toItem));
       setQuestions(r.questions); setReply(r.reply); setMsg(r.truncated ? D.tooMany : "");
     } else if (r.status === "empty") setMsg(r.reply || D.empty);
-    else setMsg(D[r.reason]);
+    else setMsg(D[r.reason] + (r.detail ? ` (${r.detail})` : ""));
   });
 
   const confirm = () => start(async () => {

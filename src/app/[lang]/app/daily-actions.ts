@@ -8,7 +8,7 @@ import { DRAFT_SCHEMA, HHMM, REMIND_OPTIONS, REFINE_SCHEMA, refineSystemPrompt, 
 export type DraftResult =
   | { status: "ok"; checkinId: string; tasks: DraftTask[]; questions: string[]; reply: string; truncated: boolean }
   | { status: "empty"; reply: string }
-  | { status: "error"; reason: "noKey" | "rate" | "failed" | "input" };
+  | { status: "error"; reason: "noKey" | "rate" | "failed" | "input"; detail?: string };
 
 const HOURLY_LIMIT = 20;
 
@@ -43,8 +43,9 @@ export async function draftCheckin(lang: string, text: string): Promise<DraftRes
     draft = parseDraft(raw);
     if (!draft) console.error("[draftCheckin] unparsable model output:", raw.slice(0, 300));
   } catch (e) {
-    console.error("[draftCheckin] model call failed:", e instanceof Error ? e.message : e);
-    return { status: "error", reason: "failed" };
+    const m = e instanceof Error ? e.message : String(e);
+    console.error("[draftCheckin] model call failed:", m);
+    return { status: "error", reason: "failed", detail: m.slice(0, 120) };
   }
   if (!draft) return { status: "error", reason: "failed" };
   if (draft.tasks.length === 0) return { status: "empty", reply: draft.reply || draft.questions[0] || "" };
