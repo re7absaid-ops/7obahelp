@@ -44,7 +44,33 @@ export function voicesFor(lang: "ar" | "en"): SpeechSynthesisVoice[] {
 export const savedVoice = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
 export const saveVoice = (uri: string) => { try { localStorage.setItem(KEY, uri); } catch {} };
 
+export const GEMINI_VOICE = "gemini";
+let geminiBroken = false; // after one failure, stay on the device voice for this page session
+let audio: HTMLAudioElement | null = null;
+const wantsGemini = () => !geminiBroken && (savedVoice() || GEMINI_VOICE) === GEMINI_VOICE;
+
 export function speak(text: string, lang: "ar" | "en", onEnd?: () => void) {
+  if (!text.trim()) { onEnd?.(); return; }
+  if (!wantsGemini()) { deviceSpeak(text, lang, onEnd); return; }
+  stopSpeaking();
+  let settled = false;
+  const fall = () => { if (settled) return; settled = true; geminiBroken = true; deviceSpeak(text, lang, onEnd); };
+  const ctrl = new AbortController();
+  const t = setTimeout(() => { ctrl.abort(); }, 12000);
+  fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }), signal: ctrl.signal })
+    .then(async (r) => {
+      clearTimeout(t);
+      if (!r.ok) throw new Error("tts");
+      const url = URL.createObjectURL(await r.blob());
+      const a = new Audio(url); audio = a;
+      const done = () => { if (settled) return; settled = true; URL.revokeObjectURL(url); onEnd?.(); };
+      a.onended = done; a.onerror = fall;
+      await a.play().catch(() => { throw new Error("play"); });
+    })
+    .catch(() => { clearTimeout(t); fall(); });
+}
+
+function deviceSpeak(text: string, lang: "ar" | "en", onEnd?: () => void) {
   if (!ttsSupported() || !text.trim()) { onEnd?.(); return; }
   const synth = window.speechSynthesis;
   synth.cancel();
@@ -63,7 +89,7 @@ export function speak(text: string, lang: "ar" | "en", onEnd?: () => void) {
   synth.speak(u);
 }
 
-export const stopSpeaking = () => { if (ttsSupported()) window.speechSynthesis.cancel(); };
+export const stopSpeaking = () => { if (audio) { try { audio.pause(); } catch {} audio = null; } if (ttsSupported()) window.speechSynthesis.cancel(); };
 
 // "16:30" -> "4:30 مساءً" / "4:30 PM", spoken-friendly
 export function spokenTime(hhmm: string, lang: "ar" | "en") {

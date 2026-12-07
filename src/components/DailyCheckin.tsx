@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { confirmCheckin, draftCheckin, refineDraft } from "@/app/[lang]/app/daily-actions";
 import { dict, type Lang } from "@/lib/i18n";
 import type { DraftTask } from "@/lib/daily";
-import { listen, saveVoice, savedVoice, speak, voicesFor, spokenTime, sttSupported, stopSpeaking, ttsSupported, type Listener } from "@/lib/voice";
+import { GEMINI_VOICE, listen, saveVoice, savedVoice, speak, voicesFor, spokenTime, sttSupported, stopSpeaking, ttsSupported, type Listener } from "@/lib/voice";
 
 const withTimeout = <T,>(p: Promise<T>, ms = 40000) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 type Item = { title: string; due_local: string; suggested: string | null; remind: number | null };
@@ -36,7 +36,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
   const itemsRef = useRef<Item[]>([]);
   useEffect(() => {
     if (!ttsSupported()) return;
-    const load = () => { const l = voicesFor(lang); setVoices(l.map((v) => ({ uri: v.voiceURI, name: v.name }))); setVoiceUri(savedVoice() || l[0]?.voiceURI || ""); };
+    const load = () => { const l = voicesFor(lang); setVoices([{ uri: GEMINI_VOICE, name: V.natural }, ...l.map((v) => ({ uri: v.voiceURI, name: v.name }))]); setVoiceUri(savedVoice() || GEMINI_VOICE); };
     load(); window.speechSynthesis.addEventListener("voiceschanged", load);
     return () => window.speechSynthesis.removeEventListener("voiceschanged", load);
   }, [lang]);
@@ -142,7 +142,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
       🎙️ {voiceOn ? (listening ? V.listening : V.off) : V.talk}
     </button>
   );
-  const Picker = voices.length > 1 ? (
+  const Picker = voices.length > 0 ? (
     <label className="flex flex-wrap items-center gap-2 text-sm text-muted">
       {V.voice}
       <select className="field w-auto" value={voiceUri} onChange={(e) => { setVoiceUri(e.target.value); saveVoice(e.target.value); speak(V.test, lang); }}>
