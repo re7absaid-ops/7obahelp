@@ -32,15 +32,28 @@ export function listen(lang: "ar" | "en", cb: { onInterim?: (t: string) => void;
   return { stop: () => { try { rec.stop(); } catch {} } };
 }
 
+const KEY = "7oba-voice";
+const GOOD = /natural|neural|online|enhanced|premium|google|siri|wavenet/i;
+const BAD = /compact|espeak|robot/i;
+const score = (v: SpeechSynthesisVoice) => (GOOD.test(v.name) ? 3 : 0) + (v.localService ? 0 : 1) - (BAD.test(v.name) ? 5 : 0);
+
+export function voicesFor(lang: "ar" | "en"): SpeechSynthesisVoice[] {
+  if (!ttsSupported()) return [];
+  return window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang)).sort((a, b) => score(b) - score(a));
+}
+export const savedVoice = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
+export const saveVoice = (uri: string) => { try { localStorage.setItem(KEY, uri); } catch {} };
+
 export function speak(text: string, lang: "ar" | "en", onEnd?: () => void) {
   if (!ttsSupported() || !text.trim()) { onEnd?.(); return; }
   const synth = window.speechSynthesis;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === "ar" ? "ar-SA" : "en-US";
-  const v = synth.getVoices().find((x) => x.lang.toLowerCase().startsWith(lang));
-  if (v) u.voice = v;
-  u.rate = 0.95;
+  const list = voicesFor(lang);
+  const v = list.find((x) => x.voiceURI === savedVoice()) ?? list[0];
+  if (v) { u.voice = v; u.lang = v.lang; }
+  u.rate = 0.97; u.pitch = 1;
   let done = false;
   // Some browsers never fire onend (no voice for the language, blocked audio): never let the conversation stall
   let timer: ReturnType<typeof setTimeout> | undefined;

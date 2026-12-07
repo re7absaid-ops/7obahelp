@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { confirmCheckin, draftCheckin, refineDraft } from "@/app/[lang]/app/daily-actions";
 import { dict, type Lang } from "@/lib/i18n";
 import type { DraftTask } from "@/lib/daily";
-import { listen, speak, spokenTime, sttSupported, stopSpeaking, ttsSupported, type Listener } from "@/lib/voice";
+import { listen, saveVoice, savedVoice, speak, voicesFor, spokenTime, sttSupported, stopSpeaking, ttsSupported, type Listener } from "@/lib/voice";
 
 const withTimeout = <T,>(p: Promise<T>, ms = 40000) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 type Item = { title: string; due_local: string; suggested: string | null; remind: number | null };
@@ -28,10 +28,18 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
   const [heard, setHeard] = useState("");
   const [spoken, setSpoken] = useState("");
   const [canVoice, setCanVoice] = useState(true);
+  const [voices, setVoices] = useState<{ uri: string; name: string }[]>([]);
+  const [voiceUri, setVoiceUri] = useState("");
   const voiceRef = useRef(false);
   const lis = useRef<Listener | null>(null);
   const idRef = useRef<string | null>(null);
   const itemsRef = useRef<Item[]>([]);
+  useEffect(() => {
+    if (!ttsSupported()) return;
+    const load = () => { const l = voicesFor(lang); setVoices(l.map((v) => ({ uri: v.voiceURI, name: v.name }))); setVoiceUri(savedVoice() || l[0]?.voiceURI || ""); };
+    load(); window.speechSynthesis.addEventListener("voiceschanged", load);
+    return () => window.speechSynthesis.removeEventListener("voiceschanged", load);
+  }, [lang]);
   useEffect(() => { setCanVoice(sttSupported()); return () => { voiceRef.current = false; lis.current?.stop(); stopSpeaking(); }; }, []);
   useEffect(() => { idRef.current = checkinId; itemsRef.current = items; }, [checkinId, items]);
 
@@ -134,6 +142,14 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
       🎙️ {voiceOn ? (listening ? V.listening : V.off) : V.talk}
     </button>
   );
+  const Picker = voices.length > 1 ? (
+    <label className="flex flex-wrap items-center gap-2 text-sm text-muted">
+      {V.voice}
+      <select className="field w-auto" value={voiceUri} onChange={(e) => { setVoiceUri(e.target.value); saveVoice(e.target.value); speak(V.test, lang); }}>
+        {voices.map((v) => <option key={v.uri} value={v.uri}>{v.name}</option>)}
+      </select>
+    </label>
+  ) : null;
   const Live = voiceOn ? (
     <div aria-live="polite">
       {spoken && <p className="m-0 mt-3 rounded-2xl bg-tint p-3 text-[15px]">🗣️ {spoken}</p>}
@@ -185,7 +201,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
         {Live}
         {msg && <p className="m-0 mt-3 text-[15px] text-primary" role="alert">{msg}</p>}
         <div className="mt-4 flex flex-wrap gap-3">
-          {canVoice && MicBtn}
+          {canVoice && MicBtn}{canVoice && Picker}
           <button className="btn btn-primary" type="button" onClick={confirm} disabled={busy || items.filter((i) => i.title.trim()).length === 0}>{busy ? D.saving : D.confirm}</button>
           <button className="btn btn-ghost" type="button" onClick={() => { stopVoice(); setCheckinId(null); setMsg(""); }} disabled={busy}>{D.edit}</button>
         </div>
@@ -199,7 +215,7 @@ export default function DailyCheckin({ lang }: { lang: Lang }) {
       {Live}
       {msg && <p className="m-0 mt-3 text-[15px] text-primary" role="alert">{msg}</p>}
       {!canVoice && <p className="m-0 mt-3 text-sm text-muted">{V.unsupported}</p>}
-      <div className="mt-3 flex flex-wrap gap-3">{canVoice && MicBtn}<button className="btn btn-primary" type="button" onClick={draft} disabled={busy || text.trim().length < 2}>{busy ? D.thinking : D.start}</button></div>
+      <div className="mt-3 flex flex-wrap gap-3">{canVoice && MicBtn}{canVoice && Picker}<button className="btn btn-primary" type="button" onClick={draft} disabled={busy || text.trim().length < 2}>{busy ? D.thinking : D.start}</button></div>
     </div>
   );
 }
