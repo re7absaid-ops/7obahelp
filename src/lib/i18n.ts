@@ -145,7 +145,7 @@ export const dict = {
       open: "افتح لوحتي", again: "يوم جديد", past: "هذا الموعد مضى. اختر موعدًا لاحقًا لهذه المهمة، أو احذف الموعد",
       empty: "لم أجد مهام واضحة. جرّب أن تكتب ما تنوي فعله اليوم في جملة أو جملتين", tooMany: "أخذت أول 8 مهام فقط. أيها الأهم اليوم؟ يمكنك حذف الباقي أو تعديل القائمة",
       noKey: "الرفيق غير مفعّل بعد", rate: "وصلت للحد الأقصى هذه الساعة", failed: "تعذّر تجهيز المسودة، حاول مجددًا", input: "اكتب جملة واحدة على الأقل",
-      settings: "إعدادات المتابعة", morning: "بداية اليوم", evening: "نهاية اليوم", before: "التذكير قبل الموعد", min: "دقيقة", enabled: "تفعيل أسئلة المتابعة اليومية",
+      settings: "إعدادات المتابعة", morning: "بداية اليوم", evening: "نهاية اليوم", before: "التذكير قبل الموعد", min: "دقيقة", enabled: "تفعيل المتابعة اليومية (الأسئلة وتذكيرات مهام اليوم)",
       save: "حفظ الإعدادات", saved2: "تم الحفظ", soon: "يصلك سؤال بداية اليوم بالإشعار في الوقت الذي تحدده، بشرط تفعيل الإشعارات. وفي «نهاية اليوم» يصلك سؤال لمراجعة يومك",
       asked: "سؤال اليوم بانتظارك: ما الذي تحتاج إنجازه؟",
       voice: {
@@ -328,7 +328,7 @@ export const dict = {
       open: "Open my dashboard", again: "New day", past: "That time has passed. Pick a later time for this task, or remove the time",
       empty: "I couldn't find clear tasks. Try writing what you plan to do today in a sentence or two", tooMany: "I kept only the first 8 tasks. Which matter most today? You can remove the rest or edit the list",
       noKey: "The companion is not enabled yet", rate: "You reached the limit for this hour", failed: "Couldn't prepare the draft, try again", input: "Write at least one sentence",
-      settings: "Check-in settings", morning: "Start of day", evening: "End of day", before: "Remind before the time", min: "min", enabled: "Turn on daily check-in questions",
+      settings: "Check-in settings", morning: "Start of day", evening: "End of day", before: "Remind before the time", min: "min", enabled: "Turn on daily follow-up (questions and reminders for today's tasks)",
       save: "Save settings", saved2: "Saved", soon: "You get the start-of-day question as a notification at the time you set, if notifications are on. At the end of day you get a question to review your day",
       asked: "Today's question is waiting: what do you need to get done?",
       voice: {
